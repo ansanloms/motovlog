@@ -61,6 +61,8 @@ npm install github:ansanloms/motovlog#semver:^0.2.0
 
 `peerDependencies` (`remotion`・`@remotion/cli`・`@remotion/google-fonts`・`@remotion/media`・`react`・`react-dom`) は利用側の `dependencies` に同じバージョンで入れる。加えて `tsx`・`typescript`・`@types/react`・`@types/node`・`@types/web` を `devDependencies` に入れる。`tsx` と `typescript` は lib の実行時 `dependencies` にも入っている。`motovlog-voice` は timeline を TypeScript の compiler API で解析し、利用側の `typescript` の版に関わらず、lib の `package.json` で固定した版を使う (npm が lib の配下に入れ子で入れる)。利用側の `devDependencies` の `typescript` は、利用側自身の型検査のために要る。
 
+利用側の `tsconfig.json` の `lib` は `ES2022` 以上にする。lib は TS ソースのまま配布しており、利用側の `tsc` が lib のソースも型検査するため。
+
 利用側に次のファイルを作る (実物は同梱のサンプル project、`app/`・`theme/index.ts` を参照)。
 
 | ファイル                      | 内容                                                                        |
