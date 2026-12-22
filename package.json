@@ -57,7 +57,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.529",
-    "vitest": "5.0.5"
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
     "@remotion/cli": "4.0.529",
