@@ -12,18 +12,14 @@ import type { CutItem, FadeItem } from "./types.ts";
 
 describe("timeline", () => {
   it("位置を省略すると同じ layer の直前の item の終端に連結する", () => {
-    const result = timeline([
-      [cut(null, { duration: 5 }), cut(null, { duration: 3 })],
-    ]);
+    const result = timeline([[cut(null, { duration: 5 }), cut(null, { duration: 3 })]]);
 
     expect(result.layers[0][0].at).toBe(0);
     expect(result.layers[0][1].at).toBe(5);
   });
 
   it("after は直前の item の終端からの相対秒で解決する", () => {
-    const result = timeline([
-      [cut(null, { duration: 5 }), cut(null, { duration: 3, after: 2 })],
-    ]);
+    const result = timeline([[cut(null, { duration: 5 }), cut(null, { duration: 3, after: 2 })]]);
 
     expect(result.layers[0][1].at).toBe(7);
   });
@@ -36,17 +32,12 @@ describe("timeline", () => {
 
   it("layer 内で item が直前の item と重なると throw する", () => {
     expect(() =>
-      timeline([
-        [cut(null, { duration: 5 }), cut(null, { duration: 3, at: 2 })],
-      ]),
+      timeline([[cut(null, { duration: 5 }), cut(null, { duration: 3, at: 2 })]]),
     ).toThrow();
   });
 
   it("durationSec は layer を跨いだ (at + duration) の最大値", () => {
-    const result = timeline([
-      [cut(null, { duration: 5 })],
-      [fade(null, { duration: 10 })],
-    ]);
+    const result = timeline([[cut(null, { duration: 5 })], [fade(null, { duration: 10 })]]);
 
     expect(result.durationSec).toBe(10);
   });
@@ -139,20 +130,13 @@ describe("timeline", () => {
 
   it("時間順でない絶対指定は throw する (cut)", () => {
     expect(() =>
-      timeline([
-        [cut(null, { duration: 5, at: 11 }), cut(null, { duration: 3, at: 0 })],
-      ]),
+      timeline([[cut(null, { duration: 5, at: 11 }), cut(null, { duration: 3, at: 0 })]]),
     ).toThrowError(/時間順/);
   });
 
   it("時間順でない絶対指定は throw する (fade)", () => {
     expect(() =>
-      timeline([
-        [
-          fade(null, { duration: 5, at: 11 }),
-          fade(null, { duration: 3, at: 0 }),
-        ],
-      ]),
+      timeline([[fade(null, { duration: 5, at: 11 }), fade(null, { duration: 3, at: 0 })]]),
     ).toThrowError(/時間順/);
   });
 
@@ -199,15 +183,13 @@ describe("timeline", () => {
   });
 
   it("半フレームの item は位置によっては 1 フレームに満たず throw する", () => {
-    expect(() =>
-      timeline([[cut(null, { duration: 0.5 / fps, at: 0.6 / fps })]]),
-    ).toThrowError(/1 フレームに満たない/);
+    expect(() => timeline([[cut(null, { duration: 0.5 / fps, at: 0.6 / fps })]])).toThrowError(
+      /1 フレームに満たない/,
+    );
   });
 
   it("同じ duration でも at: 0 なら throw しない", () => {
-    expect(() =>
-      timeline([[cut(null, { duration: 0.5 / fps, at: 0 })]]),
-    ).not.toThrow();
+    expect(() => timeline([[cut(null, { duration: 0.5 / fps, at: 0 })]])).not.toThrow();
   });
 });
 
@@ -235,9 +217,7 @@ describe("timeline: crossfade", () => {
     const a = cut(null, { duration: 5 });
     const b = cut(null, { duration: 3 });
 
-    const result = timeline([
-      [a, crossfade({ duration: 0.4, audio: true }), b],
-    ]);
+    const result = timeline([[a, crossfade({ duration: 0.4, audio: true }), b]]);
 
     expect(result.layers[0][1].transitionIn).toEqual({
       kind: "crossfade",
@@ -247,21 +227,17 @@ describe("timeline: crossfade", () => {
   });
 
   it("crossfade() は audio が boolean 以外だと throw する", () => {
-    expect(() =>
-      crossfade({ duration: 0.4, audio: "true" as unknown as boolean }),
-    ).toThrow(/audio は boolean で指定します/);
+    expect(() => crossfade({ duration: 0.4, audio: "true" as unknown as boolean })).toThrow(
+      /audio は boolean で指定します/,
+    );
   });
 
   it("layer の先頭に crossfade があると throw する", () => {
-    expect(() =>
-      timeline([[crossfade({ duration: 0.4 }), cut(null, { duration: 3 })]]),
-    ).toThrow();
+    expect(() => timeline([[crossfade({ duration: 0.4 }), cut(null, { duration: 3 })]])).toThrow();
   });
 
   it("layer の末尾に crossfade があると throw する", () => {
-    expect(() =>
-      timeline([[cut(null, { duration: 3 }), crossfade({ duration: 0.4 })]]),
-    ).toThrow();
+    expect(() => timeline([[cut(null, { duration: 3 }), crossfade({ duration: 0.4 })]])).toThrow();
   });
 
   it("crossfade が連続すると throw する", () => {
@@ -302,11 +278,7 @@ describe("timeline: crossfade", () => {
   it("crossfade の duration が 1 フレーム未満なら throw する", () => {
     expect(() =>
       timeline([
-        [
-          cut(null, { duration: 3 }),
-          crossfade({ duration: 0.01 }),
-          cut(null, { duration: 3 }),
-        ],
+        [cut(null, { duration: 3 }), crossfade({ duration: 0.01 }), cut(null, { duration: 3 })],
       ]),
     ).toThrow();
   });
@@ -340,11 +312,7 @@ describe("timeline: crossfade", () => {
   it("crossfade の duration が直前の item より長いと throw する", () => {
     expect(() =>
       timeline([
-        [
-          cut(null, { duration: 1 }),
-          crossfade({ duration: 2 }),
-          cut(null, { duration: 3 }),
-        ],
+        [cut(null, { duration: 1 }), crossfade({ duration: 2 }), cut(null, { duration: 3 })],
       ]),
     ).toThrow();
   });
@@ -352,11 +320,7 @@ describe("timeline: crossfade", () => {
   it("crossfade の duration が直後の item より長いと throw する", () => {
     expect(() =>
       timeline([
-        [
-          cut(null, { duration: 3 }),
-          crossfade({ duration: 2 }),
-          cut(null, { duration: 1 }),
-        ],
+        [cut(null, { duration: 3 }), crossfade({ duration: 2 }), cut(null, { duration: 1 })],
       ]),
     ).toThrow();
   });
@@ -378,9 +342,7 @@ describe("timeline: crossfade", () => {
     const b = cut(null, { duration: 4 });
     const c = cut(null, { duration: 4 });
 
-    const result = timeline([
-      [a, crossfade({ duration: 1 }), b, crossfade({ duration: 2 }), c],
-    ]);
+    const result = timeline([[a, crossfade({ duration: 1 }), b, crossfade({ duration: 2 }), c]]);
 
     expect(result.layers[0][1].at).toBeCloseTo(4);
     expect(result.layers[0][2].at).toBeCloseTo(6);
@@ -405,22 +367,14 @@ describe("timeline: crossfade", () => {
     expect(() =>
       timeline([
         [cut(null, { duration: 3 })],
-        [
-          fade(frame(), { duration: 3 }),
-          crossfade({ duration: 0.4 }),
-          fade(null, { duration: 3 }),
-        ],
+        [fade(frame(), { duration: 3 }), crossfade({ duration: 0.4 }), fade(null, { duration: 3 })],
       ]),
     ).toThrow();
 
     expect(() =>
       timeline([
         [cut(null, { duration: 3 })],
-        [
-          fade(null, { duration: 3 }),
-          crossfade({ duration: 0.4 }),
-          fade(frame(), { duration: 3 }),
-        ],
+        [fade(null, { duration: 3 }), crossfade({ duration: 0.4 }), fade(frame(), { duration: 3 })],
       ]),
     ).toThrow();
   });
@@ -428,21 +382,13 @@ describe("timeline: crossfade", () => {
   it("crossfade の duration が 0 / 負 / NaN なら throw する", () => {
     expect(() =>
       timeline([
-        [
-          cut(null, { duration: 3 }),
-          crossfade({ duration: 0 }),
-          cut(null, { duration: 3 }),
-        ],
+        [cut(null, { duration: 3 }), crossfade({ duration: 0 }), cut(null, { duration: 3 })],
       ]),
     ).toThrow();
 
     expect(() =>
       timeline([
-        [
-          cut(null, { duration: 3 }),
-          crossfade({ duration: -1 }),
-          cut(null, { duration: 3 }),
-        ],
+        [cut(null, { duration: 3 }), crossfade({ duration: -1 }), cut(null, { duration: 3 })],
       ]),
     ).toThrow();
 
@@ -495,10 +441,7 @@ describe("timeline: frame()", () => {
   });
 
   it("layer 1 の fade(frame(), ...) は node が isFrame を満たす", () => {
-    const result = timeline([
-      [cut(null, { duration: 3 })],
-      [fade(frame(), { duration: 1 })],
-    ]);
+    const result = timeline([[cut(null, { duration: 3 })], [fade(frame(), { duration: 1 })]]);
 
     expect(isFrame(result.layers[1][0].node)).toBe(true);
   });
@@ -510,10 +453,7 @@ describe("timeline: anchor (start/end)", () => {
 
     const result = timeline([
       [a],
-      [
-        cut(null, { duration: 1, at: start(a, 0.5) }),
-        cut(null, { duration: 1, at: end(a, -2) }),
-      ],
+      [cut(null, { duration: 1, at: start(a, 0.5) }), cut(null, { duration: 1, at: end(a, -2) })],
     ]);
 
     expect(result.layers[1][0].at).toBeCloseTo(0.5);
@@ -523,9 +463,7 @@ describe("timeline: anchor (start/end)", () => {
   it("同じ layer の前の item を start() で参照できる", () => {
     const a = cut(null, { duration: 1 });
 
-    const result = timeline([
-      [a, cut(null, { duration: 1, at: start(a, 1.5) })],
-    ]);
+    const result = timeline([[a, cut(null, { duration: 1, at: start(a, 1.5) })]]);
 
     expect(result.layers[0][1].at).toBeCloseTo(1.5);
   });
@@ -533,10 +471,7 @@ describe("timeline: anchor (start/end)", () => {
   it("上の layer の item を start() で参照できる (依存順に解決する)", () => {
     const upper = cut(null, { duration: 1 });
 
-    const result = timeline([
-      [cut(null, { duration: 1, at: start(upper, 0.5) })],
-      [upper],
-    ]);
+    const result = timeline([[cut(null, { duration: 1, at: start(upper, 0.5) })], [upper]]);
 
     expect(result.layers[1][0].at).toBe(0);
     expect(result.layers[0][0].at).toBeCloseTo(0.5);
@@ -545,17 +480,17 @@ describe("timeline: anchor (start/end)", () => {
   it("同じ layer の後ろの item を参照すると throw する (自己循環)", () => {
     const later = cut(null, { duration: 1 });
 
-    expect(() =>
-      timeline([[cut(null, { duration: 1, at: start(later, 0) }), later]]),
-    ).toThrow(/参照先を解決できません/);
+    expect(() => timeline([[cut(null, { duration: 1, at: start(later, 0) }), later]])).toThrow(
+      /参照先を解決できません/,
+    );
   });
 
   it("どの layer にも置いていない item を参照すると throw する", () => {
     const orphan = cut(null, { duration: 1 });
 
-    expect(() =>
-      timeline([[cut(null, { duration: 1, at: start(orphan, 0) })]]),
-    ).toThrow(/参照先を解決できません/);
+    expect(() => timeline([[cut(null, { duration: 1, at: start(orphan, 0) })]])).toThrow(
+      /参照先を解決できません/,
+    );
   });
 
   it("2 つの layer が互いを参照する (循環) と throw する", () => {
@@ -619,9 +554,7 @@ describe("timeline: anchor (start/end)", () => {
 
     const bResolved = result.layers[0][1];
 
-    expect(result.layers[1][0].at).toBeCloseTo(
-      bResolved.at + bResolved.duration,
-    );
+    expect(result.layers[1][0].at).toBeCloseTo(bResolved.at + bResolved.duration);
     expect(result.layers[1][0].at).toBeCloseTo(5 + 3 - 0.4);
   });
 
@@ -631,10 +564,7 @@ describe("timeline: anchor (start/end)", () => {
     expect(() =>
       timeline([
         [a],
-        [
-          cut(null, { duration: 1, at: 5 }),
-          cut(null, { duration: 1, at: start(a, 0) }),
-        ],
+        [cut(null, { duration: 1, at: 5 }), cut(null, { duration: 1, at: start(a, 0) })],
       ]),
     ).toThrow();
   });
@@ -652,10 +582,7 @@ describe("timeline: anchor (start/end)", () => {
       source: original,
     };
 
-    const result = timeline([
-      [wrapped],
-      [cut(null, { duration: 1, at: start(original, 0.5) })],
-    ]);
+    const result = timeline([[wrapped], [cut(null, { duration: 1, at: start(original, 0.5) })]]);
 
     expect(result.layers[1][0].at).toBeCloseTo(0.5);
   });
@@ -704,29 +631,19 @@ describe("timeline: until", () => {
   });
 
   it("until が start より前だと 1 フレームに満たない検査で throw する", () => {
-    expect(() => timeline([[cut(null, { at: 5, until: 4 })]])).toThrowError(
-      /1 フレームに満たない/,
-    );
+    expect(() => timeline([[cut(null, { at: 5, until: 4 })]])).toThrowError(/1 フレームに満たない/);
   });
 
   it("cut() に duration と until を両方指定すると throw する", () => {
-    const options = { duration: 1, until: 2 } as unknown as Parameters<
-      typeof cut
-    >[1];
+    const options = { duration: 1, until: 2 } as unknown as Parameters<typeof cut>[1];
 
-    expect(() => cut(null, options)).toThrow(
-      /duration と until は同時に指定できません/,
-    );
+    expect(() => cut(null, options)).toThrow(/duration と until は同時に指定できません/);
   });
 
   it("fade() に duration と until を両方指定すると throw する", () => {
-    const options = { duration: 1, until: 2 } as unknown as Parameters<
-      typeof fade
-    >[1];
+    const options = { duration: 1, until: 2 } as unknown as Parameters<typeof fade>[1];
 
-    expect(() => fade(null, options)).toThrow(
-      /duration と until は同時に指定できません/,
-    );
+    expect(() => fade(null, options)).toThrow(/duration と until は同時に指定できません/);
   });
 
   it("duration と until を両方持つ生の item を layer に置くと throw する (cut()/fade() を経由しない object literal)", () => {
@@ -737,9 +654,7 @@ describe("timeline: until", () => {
       until: 2,
     } as unknown as CutItem;
 
-    expect(() => timeline([[item]])).toThrowError(
-      /duration と until を同時に指定できません/,
-    );
+    expect(() => timeline([[item]])).toThrowError(/duration と until を同時に指定できません/);
   });
 
   it("duration も until も無い item (leak した PendingCutItem 等) を layer に置くと throw する", () => {
@@ -751,9 +666,9 @@ describe("timeline: until", () => {
   });
 
   it("fade() の until 指定で in + out が解決後の duration を超えると throw する", () => {
-    expect(() =>
-      timeline([[fade(null, { at: 0, until: 1, in: 0.6, out: 0.6 })]]),
-    ).toThrowError(/in \(.*\) \+ out \(.*\) が until から求めた duration/);
+    expect(() => timeline([[fade(null, { at: 0, until: 1, in: 0.6, out: 0.6 })]])).toThrowError(
+      /in \(.*\) \+ out \(.*\) が until から求めた duration/,
+    );
   });
 });
 
@@ -781,11 +696,7 @@ describe("timeline: pan", () => {
     const b = pan("b", { from: { scale: 1.2 }, to: { x: 0, scale: 1.2 } });
 
     const result = timeline([
-      [
-        cut(a, { duration: 5 }),
-        crossfade({ duration: 1 }),
-        fade(b, { duration: 20, in: 3 }),
-      ],
+      [cut(a, { duration: 5 }), crossfade({ duration: 1 }), fade(b, { duration: 20, in: 3 })],
     ]);
 
     expect(result.layers[0][0].node).toBe(a);

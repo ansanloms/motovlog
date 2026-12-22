@@ -11,10 +11,7 @@ import { themeCssVars } from "../src/theme/index.ts";
 import { palette } from "./index.ts";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const designPath = path.join(
-  repoRoot,
-  "docs/design/upstream/車載画面サンプル.dc.html",
-);
+const designPath = path.join(repoRoot, "docs/design/upstream/車載画面サンプル.dc.html");
 
 // design の :root ブロック (`:root {` から対応する `}` まで) を切り出す。
 // ブロック内に他のルールは無い前提だが、念のため波括弧の深さで対応を取る。
@@ -61,8 +58,7 @@ const parseCssVars = (block: string): Record<string, string> => {
 
 // 値の書式の流儀違い (space の有無等) を吸収するための正規化。
 // 例: design の `rgba(0,0,0,0.82)` とローカルの `rgba(0, 0, 0, 0.82)`。
-const normalize = (value: string): string =>
-  value.toLowerCase().replace(/\s+/g, "");
+const normalize = (value: string): string => value.toLowerCase().replace(/\s+/g, "");
 
 // リポジトリは `@remotion/google-fonts` の `loadFont()` が返す family 名を
 // 使い、design の `'Noto Sans JP', sans-serif` とは書式が違うため除外する。
@@ -96,13 +92,8 @@ describe("design/upstream との drift", () => {
 
       const localValue = localVars[key];
 
-      if (
-        localValue === undefined ||
-        normalize(localValue) !== normalize(designValue)
-      ) {
-        mismatches.push(
-          `${key}: design="${designValue}" local="${localValue ?? "(無し)"}"`,
-        );
+      if (localValue === undefined || normalize(localValue) !== normalize(designValue)) {
+        mismatches.push(`${key}: design="${designValue}" local="${localValue ?? "(無し)"}"`);
       }
     }
 
@@ -110,9 +101,7 @@ describe("design/upstream との drift", () => {
   });
 
   it("pending が鮮度を保っている (デザインに存在し、まだ差分がある)", () => {
-    const missingInDesign = Object.keys(pending).filter(
-      (key) => !(key in designVars),
-    );
+    const missingInDesign = Object.keys(pending).filter((key) => !(key in designVars));
 
     // design から無くなった変数が pending に残っている (古い pending)。
     expect(missingInDesign).toEqual([]);
@@ -121,10 +110,7 @@ describe("design/upstream との drift", () => {
       .filter(([key]) => key in designVars)
       .filter(([key]) => {
         const localValue = localVars[key];
-        return (
-          localValue !== undefined &&
-          normalize(localValue) === normalize(designVars[key])
-        );
+        return localValue !== undefined && normalize(localValue) === normalize(designVars[key]);
       })
       .map(([key]) => key);
 

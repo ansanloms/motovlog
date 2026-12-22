@@ -32,6 +32,4 @@ export const end = (item: Item | PendingCutItem, offset = 0): Anchor =>
 
 /** at が Anchor かどうかを判定する。 */
 export const isAnchor = (at: unknown): at is Anchor =>
-  typeof at === "object" &&
-  at !== null &&
-  (at as { kind?: unknown }).kind === "anchor";
+  typeof at === "object" && at !== null && (at as { kind?: unknown }).kind === "anchor";

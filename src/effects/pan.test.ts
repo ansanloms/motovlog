@@ -35,16 +35,12 @@ describe("pan", () => {
   });
 
   it("scale が両端とも 1 のまま x/y を動かすと throw する", () => {
-    expect(() => pan(null, { from: { x: 0 }, to: { x: 100 } })).toThrow(
-      /scale/,
-    );
+    expect(() => pan(null, { from: { x: 0 }, to: { x: 100 } })).toThrow(/scale/);
     expect(() => pan(null, { to: { y: 80 } })).toThrow(/scale/);
   });
 
   it("scale が片端でも 1 より大きければ x/y を動かせる", () => {
-    expect(() =>
-      pan(null, { from: { x: 0 }, to: { x: 100, scale: 1.2 } }),
-    ).not.toThrow();
+    expect(() => pan(null, { from: { x: 0 }, to: { x: 100, scale: 1.2 } })).not.toThrow();
   });
 
   it("何も変わらない pan は scale 1 でも受け付ける", () => {

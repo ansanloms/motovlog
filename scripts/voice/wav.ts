@@ -9,10 +9,7 @@
  * 実バイト数を超えている (途中で切れた wav) 場合は throw する。
  */
 export const wavDurationSeconds = (buffer: Buffer): number => {
-  if (
-    buffer.toString("ascii", 0, 4) !== "RIFF" ||
-    buffer.toString("ascii", 8, 12) !== "WAVE"
-  ) {
+  if (buffer.toString("ascii", 0, 4) !== "RIFF" || buffer.toString("ascii", 8, 12) !== "WAVE") {
     throw new Error("WAVE 形式ではありません");
   }
 
@@ -30,9 +27,7 @@ export const wavDurationSeconds = (buffer: Buffer): number => {
       // ByteRate(4) ...。ByteRate はオフセット 8 から 4 バイト。ByteRate を
       // 読むには最低 16 バイト必要。
       if (chunkSize < 16) {
-        throw new Error(
-          `fmt チャンクが不正です (size ${chunkSize} バイトは 16 バイト未満です)`,
-        );
+        throw new Error(`fmt チャンクが不正です (size ${chunkSize} バイトは 16 バイト未満です)`);
       }
 
       // chunkSize (宣言サイズ) が実バイト数を超えていれば、ByteRate を読む

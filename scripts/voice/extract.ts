@@ -51,10 +51,7 @@ import type { Voice, VoiceOptions } from "../../src/voice/cache.ts";
 import { mergeVoice } from "../../src/voice/key.ts";
 import { assertReadingNotation } from "../../src/voice/reading.ts";
 
-const LIB_DIR = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../src",
-);
+const LIB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src");
 
 // realpath で正規化した絶対パスの集合を作る (specifierIsLibModule() が
 // import の解決先と突き合わせる側)。symlink 経由の依存 (npm link・monorepo
@@ -85,10 +82,7 @@ const CHARACTER_MODULE_REALPATHS = realpathAll([
 // package.json の exports) で実ファイルの絶対パスへ解決する。require.resolve()
 // は対象が .ts でもパスを返すだけで読み込みは起きない。解決できなければ
 // (依存が無い・存在しない subpath 等) undefined を返す。
-const resolveBareSpecifier = (
-  fileName: string,
-  specifier: string,
-): string | undefined => {
+const resolveBareSpecifier = (fileName: string, specifier: string): string | undefined => {
   try {
     return createRequire(pathToFileURL(fileName)).resolve(specifier);
   } catch {
@@ -143,9 +137,7 @@ export type ExtractedLine = {
 class ExtractLineError extends Error {}
 
 const positionOf = (sourceFile: ts.SourceFile, node: ts.Node): string => {
-  const { line, character } = sourceFile.getLineAndCharacterOfPosition(
-    node.getStart(sourceFile),
-  );
+  const { line, character } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
 
   return `${sourceFile.fileName}:${line + 1}:${character + 1}`;
 };
@@ -172,10 +164,7 @@ const buildContext = (sourceFile: ts.SourceFile): EvalContext => {
   const imports = new Map<string, ImportBinding>();
 
   for (const stmt of sourceFile.statements) {
-    if (
-      ts.isVariableStatement(stmt) &&
-      (stmt.declarationList.flags & ts.NodeFlags.Const) !== 0
-    ) {
+    if (ts.isVariableStatement(stmt) && (stmt.declarationList.flags & ts.NodeFlags.Const) !== 0) {
       for (const decl of stmt.declarationList.declarations) {
         if (ts.isIdentifier(decl.name) && decl.initializer) {
           consts.set(decl.name.text, decl.initializer);
@@ -230,7 +219,7 @@ const buildContext = (sourceFile: ts.SourceFile): EvalContext => {
 // 動的 import() で読む。同じ specifier は 1 度しか読み込まない。URL に
 // ファイルの mtime をクエリとして付ける (dev 中に characters/<name>.ts 等を
 // 書き換えたときに Node の ESM キャッシュが古いモジュールを返すのを防ぐ。
-// `Date` は ESLint で禁止のため mtimeMs (fs.statSync) を使う)。
+// `Date` は oxlint で禁止のため mtimeMs (fs.statSync) を使う)。
 const loadModule = async (
   context: EvalContext,
   specifier: string,
@@ -284,8 +273,7 @@ const resolveImportedValue = async (
     return mod;
   }
 
-  const exportName =
-    binding.kind === "default" ? "default" : binding.importedName;
+  const exportName = binding.kind === "default" ? "default" : binding.importedName;
 
   if (typeof mod !== "object" || mod === null || !(exportName in mod)) {
     throw new ExtractLineError(
@@ -350,10 +338,7 @@ const unwrapExpr = (node: ts.Expression): ts.Expression => {
 };
 
 // specifier が character() を export する lib のモジュールを指すかどうかを見る。
-const specifierIsCharacterModule = (
-  context: EvalContext,
-  specifier: string,
-): boolean =>
+const specifierIsCharacterModule = (context: EvalContext, specifier: string): boolean =>
   specifierIsLibModule(context, specifier, CHARACTER_MODULE_REALPATHS);
 
 /**
@@ -361,10 +346,7 @@ const specifierIsCharacterModule = (
  * import 経由を含む) を指す import の binding に解決されるかどうかを見る。
  * isNarrationLineCall() と同じ考え方。
  */
-const isCharacterCall = (
-  node: ts.Node,
-  context: EvalContext,
-): node is ts.CallExpression => {
+const isCharacterCall = (node: ts.Node, context: EvalContext): node is ts.CallExpression => {
   if (!ts.isCallExpression(node)) {
     return false;
   }
@@ -405,11 +387,7 @@ const isCharacterCall = (
  * line().voice も character().voice も同じ規則で検査するため、ここに
  * まとめる。
  */
-const validateVoice = (
-  value: unknown,
-  label: string,
-  node: ts.Node,
-): VoiceOptions => {
+const validateVoice = (value: unknown, label: string, node: ts.Node): VoiceOptions => {
   const sourceFile = node.getSourceFile();
 
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -441,11 +419,7 @@ const validateVoice = (
  * ADR-0022)。項目ごとの型・未知キーの検査は validateVoice() が済ませて
  * いる前提で、未知キーはここでは見ない (validateVoice() が別に弾く)。
  */
-const assertFullVoice = (
-  voice: VoiceOptions | undefined,
-  label: string,
-  node: ts.Node,
-): Voice => {
+const assertFullVoice = (voice: VoiceOptions | undefined, label: string, node: ts.Node): Voice => {
   const missing = missingVoiceKeys(voice);
 
   if (missing.length > 0) {
@@ -476,10 +450,7 @@ const propertyKeyIsVoice = (name: ts.PropertyName): boolean =>
  *   プロパティを読む (export 自体がオブジェクトでなければ throw)。
  * どちらの経路でも voice が 8 項目すべて揃っていなければ throw する。
  */
-const resolveByVoice = async (
-  node: ts.Identifier,
-  context: EvalContext,
-): Promise<Voice> => {
+const resolveByVoice = async (node: ts.Identifier, context: EvalContext): Promise<Voice> => {
   const { sourceFile, consts, imports } = context;
   const name = node.text;
 
@@ -502,8 +473,7 @@ const resolveByVoice = async (
       );
     }
 
-    let voiceProp:
-      ts.PropertyAssignment | ts.ShorthandPropertyAssignment | undefined;
+    let voiceProp: ts.PropertyAssignment | ts.ShorthandPropertyAssignment | undefined;
 
     for (const prop of arg.properties) {
       if (ts.isSpreadAssignment(prop)) {
@@ -526,10 +496,7 @@ const resolveByVoice = async (
         continue;
       }
 
-      if (
-        !ts.isPropertyAssignment(prop) &&
-        !ts.isShorthandPropertyAssignment(prop)
-      ) {
+      if (!ts.isPropertyAssignment(prop) && !ts.isShorthandPropertyAssignment(prop)) {
         throw new ExtractLineError(
           `${positionOf(sourceFile, prop)}: character() の引数の voice はメソッド・getter の形では書けません (「voice: 式」か「voice」で書いてください)`,
         );
@@ -567,9 +534,7 @@ const resolveByVoice = async (
     const voice = (exported as Record<string, unknown>).voice;
 
     return assertFullVoice(
-      voice === undefined
-        ? undefined
-        : validateVoice(voice, "character().voice", node),
+      voice === undefined ? undefined : validateVoice(voice, "character().voice", node),
       "character().voice",
       node,
     );
@@ -605,8 +570,7 @@ const evaluateExpr = async (
 
   if (
     ts.isPrefixUnaryExpression(expr) &&
-    (expr.operator === ts.SyntaxKind.MinusToken ||
-      expr.operator === ts.SyntaxKind.PlusToken) &&
+    (expr.operator === ts.SyntaxKind.MinusToken || expr.operator === ts.SyntaxKind.PlusToken) &&
     ts.isNumericLiteral(expr.operand)
   ) {
     const value = Number(expr.operand.text);
@@ -632,17 +596,9 @@ const evaluateExpr = async (
 
     for (const prop of expr.properties) {
       if (ts.isSpreadAssignment(prop)) {
-        const spread = await evaluateExpr(
-          prop.expression,
-          context,
-          `${label} の展開式`,
-        );
+        const spread = await evaluateExpr(prop.expression, context, `${label} の展開式`);
 
-        if (
-          typeof spread !== "object" ||
-          spread === null ||
-          Array.isArray(spread)
-        ) {
+        if (typeof spread !== "object" || spread === null || Array.isArray(spread)) {
           throw new ExtractLineError(
             `${positionOf(sourceFile, prop)}: ${label} の ... はオブジェクトに展開できる式で書いてください`,
           );
@@ -677,11 +633,7 @@ const evaluateExpr = async (
       }
 
       seen.add(key);
-      result[key] = await evaluateExpr(
-        prop.initializer,
-        context,
-        `${label}.${key}`,
-      );
+      result[key] = await evaluateExpr(prop.initializer, context, `${label}.${key}`);
     }
 
     return result;
@@ -727,11 +679,7 @@ const isTextLiteral = (
  * リテラル (文字列・置換無しテンプレート) か、それらの配列 (空配列は不可) を
  * 読む。配列は `\n` で結合する (narration.ts の joinLines() と同じ規則)。
  */
-const readTextLiteral = (
-  sourceFile: ts.SourceFile,
-  node: ts.Expression,
-  label: string,
-): string => {
+const readTextLiteral = (sourceFile: ts.SourceFile, node: ts.Expression, label: string): string => {
   if (isTextLiteral(node)) {
     return node.text;
   }
@@ -762,11 +710,7 @@ const readTextLiteral = (
 };
 
 /** assertReadingNotation() の throw を位置情報付きの ExtractLineError に包み直す。 */
-const assertReadingNotationAt = (
-  sourceFile: ts.SourceFile,
-  node: ts.Node,
-  text: string,
-): void => {
+const assertReadingNotationAt = (sourceFile: ts.SourceFile, node: ts.Node, text: string): void => {
   try {
     assertReadingNotation(text);
   } catch (error) {
@@ -805,10 +749,7 @@ const readObjectProps = (
     let key: string;
     let node: ts.Expression;
 
-    if (
-      ts.isShorthandPropertyAssignment(prop) &&
-      shorthandKeys.includes(prop.name.text)
-    ) {
+    if (ts.isShorthandPropertyAssignment(prop) && shorthandKeys.includes(prop.name.text)) {
       key = prop.name.text;
       node = prop.name;
     } else if (ts.isPropertyAssignment(prop) && ts.isIdentifier(prop.name)) {
@@ -918,9 +859,7 @@ const readLineCall = async (
   const textProp = props.get("text");
 
   if (!textProp) {
-    throw new ExtractLineError(
-      `${positionOf(sourceFile, call)}: line() に text がありません`,
-    );
+    throw new ExtractLineError(`${positionOf(sourceFile, call)}: line() に text がありません`);
   }
 
   const text = readTextLiteral(sourceFile, textProp.node, "line().text");
@@ -991,10 +930,7 @@ const readLineCall = async (
 };
 
 // specifier が line() を export する lib のモジュールを指すかどうかを見る。
-const specifierIsNarrationModule = (
-  context: EvalContext,
-  specifier: string,
-): boolean =>
+const specifierIsNarrationModule = (context: EvalContext, specifier: string): boolean =>
   specifierIsLibModule(context, specifier, NARRATION_MODULE_REALPATHS);
 
 // call の callee が narration.ts の line (import の別名を含む) を指す import
@@ -1002,10 +938,7 @@ const specifierIsNarrationModule = (
 // "line" や、無関係なモジュールからの同名 import は拾わない。named import
 // (`import { line } from "..."`) の別名呼び出しに加え、namespace import
 // (`import * as n from "..."; n.line({...})`) 経由の呼び出しも拾う。
-const isNarrationLineCall = (
-  node: ts.CallExpression,
-  context: EvalContext,
-): boolean => {
+const isNarrationLineCall = (node: ts.CallExpression, context: EvalContext): boolean => {
   const { expression } = node;
 
   if (ts.isIdentifier(expression)) {

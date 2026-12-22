@@ -55,22 +55,16 @@ export const checkSpeaker = async (
 
   if (!res.ok) {
     const body = await res.text();
-    throw new Error(
-      `/speakers に失敗しました (status ${res.status}): ${body.slice(0, 200)}`,
-    );
+    throw new Error(`/speakers に失敗しました (status ${res.status}): ${body.slice(0, 200)}`);
   }
 
   const speakers: unknown = await res.json();
 
   if (!isSpeakersResponse(speakers)) {
-    throw new Error(
-      `/speakers の応答が VOICEVOX ENGINE の形ではありません (${url})`,
-    );
+    throw new Error(`/speakers の応答が VOICEVOX ENGINE の形ではありません (${url})`);
   }
 
-  const known = speakers.some((s) =>
-    s.styles.some((style) => style.id === speaker),
-  );
+  const known = speakers.some((s) => s.styles.some((style) => style.id === speaker));
 
   if (!known) {
     throw new Error(`speaker ${speaker} が ENGINE の /speakers にありません`);
@@ -89,9 +83,7 @@ export const fetchAudioQuery = async (
 
   if (!res.ok) {
     const body = await res.text();
-    throw new Error(
-      `/audio_query に失敗しました (status ${res.status}): ${body.slice(0, 200)}`,
-    );
+    throw new Error(`/audio_query に失敗しました (status ${res.status}): ${body.slice(0, 200)}`);
   }
 
   return (await res.json()) as AudioQuery;
@@ -113,9 +105,7 @@ export const fetchSynthesis = async (
 
   if (!res.ok) {
     const body = await res.text();
-    throw new Error(
-      `/synthesis に失敗しました (status ${res.status}): ${body.slice(0, 200)}`,
-    );
+    throw new Error(`/synthesis に失敗しました (status ${res.status}): ${body.slice(0, 200)}`);
   }
 
   return Buffer.from(await res.arrayBuffer());

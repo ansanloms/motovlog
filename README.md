@@ -30,7 +30,7 @@ lib (動画を作る機能) は次の 3 つ。
 - Remotion の public dir は `projects/` で、`staticFile()` のパスは `<slug>/assets/...` と `common/...` になる。`public/` は置かない
 - `<slug>` は `YYYYMMDD-<name>`。同梱のサンプルだけ `00000000-sample` を使う
 
-利用側から lib を import してよいのは次の 5 つの入口と、各 module の入口 (`modules/<name>/index.ts`) だけで、それ以外の `src/`・`modules/` 配下を import すると ESLint が落とす。
+利用側から lib を import してよいのは次の 5 つの入口と、各 module の入口 (`modules/<name>/index.ts`) だけで、それ以外の `src/`・`modules/` 配下を import すると oxlint が落とす。
 
 | 入口                                 | 実体                        | 主な中身                                                                                                                                                                                                      |
 | ------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@ npm install github:ansanloms/motovlog#semver:^0.2.0
 | ----------------------------- | --------------------------------------------------------------------------- |
 | `app/index.ts`                | Temporal polyfill の読み込み・`configure()` の呼び出し・`registerRoot()`    |
 | `app/config.ts`               | `theme` の re-export と `defaultProject`。Remotion を import しない         |
-| `theme/index.ts`              | `palette` の値と `theme: Theme`                                           |
+| `theme/index.ts`              | `palette` の値と `theme: Theme`                                             |
 | `projects/<slug>/timeline.ts` | 動画の定義 (「新しい動画を作る」参照)                                       |
 | `characters/<name>.ts`        | キャラクターの定義 (「立ち絵」参照)                                         |
 | `remotion.config.ts`          | `Config.setEntryPoint("./app/index.ts")`・`Config.setPublicDir("projects")` |
@@ -125,20 +125,13 @@ main の上で `npm version <patch|minor|X.Y.Z>` を実行すると、`.npmrc` �
        );
        return current;
      }
-     const projectsDir = path
-       .resolve(process.cwd(), "projects")
-       .split(path.sep)
-       .join("/");
+     const projectsDir = path.resolve(process.cwd(), "projects").split(path.sep).join("/");
      const base = Array.isArray(ignored) ? ignored : ignored ? [ignored] : [];
      return {
        ...current,
        watchOptions: {
          ...current.watchOptions,
-         ignored: [
-           ...base,
-           `${projectsDir}/*/assets/**`,
-           `${projectsDir}/common/**`,
-         ],
+         ignored: [...base, `${projectsDir}/*/assets/**`, `${projectsDir}/common/**`],
        },
      };
    });
@@ -284,9 +277,7 @@ cut(pan(video({ src }), { to: { scale: 1.2 } }), {
 ```ts
 import { cut, group, timeline } from "../../src/effects/index.ts";
 
-const chapter1 = group([
-  [cut(video({ src: asset("clip1.mp4") }), { duration: 10 })],
-]);
+const chapter1 = group([[cut(video({ src: asset("clip1.mp4") }), { duration: 10 })]]);
 
 export default timeline([[cut(chapter1, { at: 0 })]]);
 ```
@@ -302,7 +293,7 @@ export default timeline([[cut(chapter1, { at: 0 })]]);
 | `chapter(props)`       | 章タイトル。`title` (文字列、または改行として結合される文字列の配列)・`subtitle`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `annotation(props)`    | 右上の注釈。`text`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `photoShowcase(props)` | 写真紹介 (1〜2 枚)。`photos` (要素は写真の URL、`{ image, caption? }`、または短い動画 `{ video, trimBefore?, caption? }`。動画は音を出さない (常に無音)。動画は `npm run convert` で `projects/<slug>/assets/` に置いた変換済み素材を指す (写真の `photos/` ではない)。`caption: { text, position? }` は写真に添える文字で、`position` は `"top-left"`・`"top-right"`・`"bottom-left"` (既定)・`"bottom-right"`、`text` の `\n` は改行)・`fit?` (`"cover"` 既定は枠を満たすよう切る、`"contain"` は切らずに収め、影は媒体の縁に付く。キャプションの帯は見える媒体の矩形 (写真・動画とも、枠より小さければ拡大して収めた縁) に沿う) |
-| `still(props)`         | 静止画 1 枚を全画面に表示する。`src` (staticFile() 済み URL)・`fit?` (`"cover"` 既定は画面を埋める、`"contain"` は全体を収める。余白は透過 (下に層があればそれが見える))。尺は cut() / fade() で決める                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `still(props)`         | 静止画 1 枚を全画面に表示する。`src` (staticFile() 済み URL)・`fit?` (`"cover"` 既定は画面を埋める、`"contain"` は全体を収める。余白は透過 (下に層があればそれが見える))。尺は cut() / fade() で決める                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `ending(props)`        | ED。`title`・`subtitle`・`date`・`distance`・`ridingTime`・`routes`・`credits`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `subtitleBand({})`     | 字幕下の暗がり (props は無いが引数は要る、通常は `narration()` が組むので直接は使わない)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
@@ -413,7 +404,7 @@ ED・サムネ用フレームの絵は要素ファクトリで置けるが、ED 
 
 - 相対 import・export・import() には実体のファイルの拡張子 (`.ts`/`.tsx`/`.module.css`/`.json`) を付ける。`../theme` のようなディレクトリ指定は `index.ts` まで書く。
 - 日付と時間は Temporal で表し、`Date` は使わない ([ADR-0007](docs/adr/0007-use-temporal-for-dates-and-times.md))。
-- コミット前に `npm run fix` (ESLint と prettier の自動修正) を通す。
+- コミット前に `npm run fix` (oxlint の自動修正と oxfmt の整形) を通す。
 
 ## License
 

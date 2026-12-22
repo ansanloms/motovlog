@@ -11,8 +11,7 @@
  * 区間 (開始 + 尺) の換算にはこれを直接使わず toFrameSpan を使う。尺を
  * 単独で丸めると、開始と終端をそれぞれ丸めた場合と同じ隙間/重複が出る。
  */
-export const toFrame = (seconds: number, fps: number): number =>
-  Math.round(seconds * fps);
+export const toFrame = (seconds: number, fps: number): number => Math.round(seconds * fps);
 
 /** 秒区間をフレーム区間へ変換する。終端基準で丸め、隣接区間の隙間/重複を防ぐ。 */
 export const toFrameSpan = (
@@ -21,10 +20,7 @@ export const toFrameSpan = (
   fps: number,
 ): { from: number; durationInFrames: number } => {
   const from = toFrame(startSec, fps);
-  const durationInFrames = Math.max(
-    1,
-    toFrame(startSec + durationSec, fps) - from,
-  );
+  const durationInFrames = Math.max(1, toFrame(startSec + durationSec, fps) - from);
 
   return { from, durationInFrames };
 };
@@ -97,8 +93,7 @@ export const fadeGain = (params: {
   const { frame, durationInFrames, inFrames, outFrames } = params;
 
   const inRatio = inFrames > 0 ? frame / inFrames : 1;
-  const outRatio =
-    outFrames > 0 ? (durationInFrames - 1 - frame) / outFrames : 1;
+  const outRatio = outFrames > 0 ? (durationInFrames - 1 - frame) / outFrames : 1;
 
   const ratio = Math.min(inRatio, outRatio);
 
@@ -137,8 +132,7 @@ export const crossfadeGain = (params: {
   const { frame, durationInFrames, inFrames, outFrames } = params;
 
   const inRatio = inFrames > 0 ? (frame + 1) / inFrames : 1;
-  const outRatio =
-    outFrames > 0 ? (durationInFrames - 1 - frame) / outFrames : 1;
+  const outRatio = outFrames > 0 ? (durationInFrames - 1 - frame) / outFrames : 1;
 
   const ratio = Math.min(inRatio, outRatio);
 
@@ -181,11 +175,7 @@ export const frameEffectsOpacity = (params: {
     return 1;
   }
 
-  const { from, durationInFrames } = toFrameSpan(
-    active.at,
-    active.duration,
-    fps,
-  );
+  const { from, durationInFrames } = toFrameSpan(active.at, active.duration, fps);
 
   return fadeOpacity({
     frame: frame - from,
@@ -219,9 +209,7 @@ export const panTransform = (params: {
   const { frame, durationInFrames, from, to } = params;
 
   const progress =
-    durationInFrames <= 1
-      ? 0
-      : Math.min(1, Math.max(0, frame / (durationInFrames - 1)));
+    durationInFrames <= 1 ? 0 : Math.min(1, Math.max(0, frame / (durationInFrames - 1)));
 
   const lerp = (a: number, b: number) => a + (b - a) * progress;
 

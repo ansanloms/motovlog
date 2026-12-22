@@ -46,9 +46,7 @@ export const configureFromConsumer = async (root: string): Promise<void> => {
   const configPath = path.join(root, "app", "config.ts");
 
   if (!fs.existsSync(configPath)) {
-    throw new Error(
-      `${configPath} がありません (利用側のルートで実行してください)`,
-    );
+    throw new Error(`${configPath} がありません (利用側のルートで実行してください)`);
   }
 
   const config: unknown = await import(pathToFileURL(configPath).href);
@@ -62,9 +60,7 @@ export const configureFromConsumer = async (root: string): Promise<void> => {
   }
 
   if (typeof defaultProject !== "string") {
-    throw new Error(
-      `${configPath} が defaultProject (project の slug) を export していません`,
-    );
+    throw new Error(`${configPath} が defaultProject (project の slug) を export していません`);
   }
 
   try {
@@ -72,33 +68,25 @@ export const configureFromConsumer = async (root: string): Promise<void> => {
       theme,
       defaultProject,
       loadTimeline: () => {
-        throw new Error(
-          "scripts/voice.ts は timeline.ts を静的解析するだけで、読み込みはしません",
-        );
+        throw new Error("scripts/voice.ts は timeline.ts を静的解析するだけで、読み込みはしません");
       },
     });
   } catch (error) {
     // configure() のメッセージは theme のどの項目かまでしか言わない。CLI から
     // は直すファイルが分かった方がよいので、読んだパスを添え直す。
-    throw new Error(
-      `${configPath}: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    throw new Error(`${configPath}: ${error instanceof Error ? error.message : String(error)}`);
   }
 };
 
 /** slug を CLI 引数 (先頭の非フラグ) → env (REMOTION_PROJECT) → 既定の順で決める。 */
-export const resolveSlugArg = (
-  argv: readonly string[],
-  env: NodeJS.ProcessEnv,
-): string => {
+export const resolveSlugArg = (argv: readonly string[], env: NodeJS.ProcessEnv): string => {
   const positional = argv.find((arg) => !arg.startsWith("--"));
 
   return resolveProjectSlug(positional ?? env.REMOTION_PROJECT);
 };
 
 /** VOICEVOX_URL を env から読む。未設定なら undefined。 */
-export const readVoicevoxUrl = (env: NodeJS.ProcessEnv): string | undefined =>
-  env.VOICEVOX_URL;
+export const readVoicevoxUrl = (env: NodeJS.ProcessEnv): string | undefined => env.VOICEVOX_URL;
 
 /**
  * run を要求ごとにデバウンスし、実行中に来た要求は 1 回の再実行に合流させる
@@ -159,10 +147,7 @@ export const createRunQueue = (
  * 除外される前の呼び出し数 (lineCount + silentCount) で行う。声無しの行だけの
  * project を、import の指し先を誤ったときと同じ扱いで警告しないため。
  */
-export const noLinesWarning = (
-  lineCount: number,
-  silentCount: number,
-): string | undefined =>
+export const noLinesWarning = (lineCount: number, silentCount: number): string | undefined =>
   lineCount + silentCount === 0
     ? "warn: 発話 (line()) が 0 件でした。timeline.ts の import が lib の入口 (src/compositions/index.ts か @ansanloms/motovlog/compositions) を指しているか確認してください"
     : undefined;
@@ -219,9 +204,7 @@ export const run = async (args: readonly string[]): Promise<RunHandle> => {
 
   if (!voicevoxUrl) {
     if (!watch) {
-      throw new Error(
-        "VOICEVOX_URL を設定してください (例: http://localhost:50021)",
-      );
+      throw new Error("VOICEVOX_URL を設定してください (例: http://localhost:50021)");
     }
 
     process.stderr.write(
@@ -245,9 +228,7 @@ export const run = async (args: readonly string[]): Promise<RunHandle> => {
   }
 
   const logRunError = (error: unknown): void => {
-    process.stderr.write(
-      `error: ${error instanceof Error ? error.message : String(error)}\n`,
-    );
+    process.stderr.write(`error: ${error instanceof Error ? error.message : String(error)}\n`);
   };
 
   // 初回は watcher 起動前に 1 度実行する。失敗しても watch は続ける。
@@ -260,11 +241,7 @@ export const run = async (args: readonly string[]): Promise<RunHandle> => {
   // timeline.ts に直接 fs.watch を張ると、rename 保存 (エディタの
   // writebackup 等) で最初の保存後に監視対象が入れ替わり、以降の変更を
   // 拾えなくなる。ディレクトリを監視し、timeline.ts のイベントだけ拾う。
-  const requestRun = createRunQueue(
-    () => runOnce(slug, voicevoxUrl),
-    200,
-    logRunError,
-  );
+  const requestRun = createRunQueue(() => runOnce(slug, voicevoxUrl), 200, logRunError);
 
   const watcher = fs.watch(projectDir, (_eventType, filename) => {
     if (filename === "timeline.ts") {
@@ -300,10 +277,7 @@ export const run = async (args: readonly string[]): Promise<RunHandle> => {
 };
 
 // tsx で直接実行されたときだけ CLI として動く (scripts/dev.ts からの import では動かない)。
-if (
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   run(process.argv.slice(2)).catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
     process.stderr.write(`error: ${message}\n`);

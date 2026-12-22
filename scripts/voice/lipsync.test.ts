@@ -347,9 +347,7 @@ describe("is_interrogative の上昇 mora", () => {
   it("queryTotalSeconds は 0.15 秒増える (speedScale で割られる)", () => {
     const nonInterrogative: AudioQuery = {
       ...questionQuery,
-      accent_phrases: [
-        { ...questionQuery.accent_phrases[0], is_interrogative: false },
-      ],
+      accent_phrases: [{ ...questionQuery.accent_phrases[0], is_interrogative: false }],
     };
 
     const base = queryTotalSeconds(nonInterrogative);

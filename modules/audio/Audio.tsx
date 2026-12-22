@@ -25,12 +25,7 @@ type Props = {
  * 持たない)。loop 時も折れ線の at は周回をまたいだ通算秒として扱う
  * (`loopVolumeCurveBehavior="extend"`)。
  */
-export const Audio: React.FC<Props> = ({
-  src,
-  trimBefore = 0,
-  volume = 1,
-  loop = false,
-}) => {
+export const Audio: React.FC<Props> = ({ src, trimBefore = 0, volume = 1, loop = false }) => {
   const { fps } = useVideoConfig();
   const volumeProp = useVolumeProp(volume, fps);
 

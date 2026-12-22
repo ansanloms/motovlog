@@ -155,10 +155,7 @@ export type ResolvedGroup = {
 };
 
 /** `at`・`duration` が解決済みの FadeItem (timeline() の戻り値 `layers` の要素)。 */
-export type ResolvedFadeItem = Omit<
-  FadeItem,
-  "at" | "after" | "duration" | "until" | "source"
-> & {
+export type ResolvedFadeItem = Omit<FadeItem, "at" | "after" | "duration" | "until" | "source"> & {
   readonly at: number;
   /** 表示する尺 (秒)。until 指定の item も開始位置の解決後に数値へ求まる。 */
   readonly duration: number;
@@ -169,10 +166,7 @@ export type ResolvedFadeItem = Omit<
 };
 
 /** `at`・`duration` が解決済みの CutItem (timeline() の戻り値 `layers` の要素)。 */
-export type ResolvedCutItem = Omit<
-  CutItem,
-  "at" | "after" | "duration" | "until" | "source"
-> & {
+export type ResolvedCutItem = Omit<CutItem, "at" | "after" | "duration" | "until" | "source"> & {
   readonly at: number;
   /** 表示する尺 (秒)。until 指定の item も開始位置の解決後に数値へ求まる。 */
   readonly duration: number;

@@ -36,12 +36,7 @@ const buildWav = (sampleCount: number, extraChunk?: Buffer): Buffer => {
     : Buffer.concat([fmtChunk, dataChunk]);
 
   const riffSize = 4 + middle.length; // "WAVE" + 以降のチャンク群
-  return Buffer.concat([
-    Buffer.from("RIFF"),
-    uint32le(riffSize),
-    Buffer.from("WAVE"),
-    middle,
-  ]);
+  return Buffer.concat([Buffer.from("RIFF"), uint32le(riffSize), Buffer.from("WAVE"), middle]);
 };
 
 const uint32le = (value: number): Buffer => {
@@ -141,8 +136,6 @@ describe("wavDurationSeconds", () => {
     rewritten.writeUInt32LE(declaredSize, 40);
     const brokenWav = rewritten.subarray(0, rewritten.length - 50);
 
-    expect(() => wavDurationSeconds(brokenWav)).toThrow(
-      /data チャンクが途中で切れています/,
-    );
+    expect(() => wavDurationSeconds(brokenWav)).toThrow(/data チャンクが途中で切れています/);
   });
 });

@@ -10,11 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const rootDir = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "..",
-);
+const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 // CSS Modules を置くディレクトリ。コンポーネントは modules/ にある (ADR-0015)。
 const scanDirs = ["src", "modules"].map((dir) => path.join(rootDir, dir));
@@ -47,8 +43,7 @@ const stripComments = (content: string): string =>
 // tsx が `import <ident> from "./<name>.module.css"` の形で import している
 // *.module.css (相対パス) を集める。
 const findCssModuleImports = (tsxFiles: string[]): CssModuleImport[] => {
-  const importPattern =
-    /import\s+([A-Za-z_$][\w$]*)\s+from\s+"(\.[^"]+\.module\.css)"/g;
+  const importPattern = /import\s+([A-Za-z_$][\w$]*)\s+from\s+"(\.[^"]+\.module\.css)"/g;
 
   return tsxFiles.flatMap((tsxFile) => {
     const content = stripComments(fs.readFileSync(tsxFile, "utf-8"));
@@ -66,14 +61,8 @@ const findCssModuleImports = (tsxFiles: string[]): CssModuleImport[] => {
 const findReferencedKeys = (tsxFile: string, ident: string): string[] => {
   const content = stripComments(fs.readFileSync(tsxFile, "utf-8"));
   const escapedIdent = ident.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const dotPattern = new RegExp(
-    `\\b${escapedIdent}\\.([A-Za-z_$][\\w$]*)`,
-    "g",
-  );
-  const bracketPattern = new RegExp(
-    `\\b${escapedIdent}\\[["'\`]([^"'\`]+)["'\`]\\]`,
-    "g",
-  );
+  const dotPattern = new RegExp(`\\b${escapedIdent}\\.([A-Za-z_$][\\w$]*)`, "g");
+  const bracketPattern = new RegExp(`\\b${escapedIdent}\\[["'\`]([^"'\`]+)["'\`]\\]`, "g");
 
   return [
     ...[...content.matchAll(dotPattern)].map((match) => match[1]),
@@ -112,9 +101,7 @@ describe("CSS Modules のクラス名参照", () => {
     }
 
     it(`${cssName} で定義されたクラスはすべて ${tsxName} から参照されている`, () => {
-      const unused = definedClasses.filter(
-        (className) => !referencedKeys.includes(className),
-      );
+      const unused = definedClasses.filter((className) => !referencedKeys.includes(className));
 
       expect(unused).toEqual([]);
     });

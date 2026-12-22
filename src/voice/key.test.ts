@@ -5,10 +5,7 @@ import { linePath, mergeVoice, voiceKey } from "./key.ts";
 
 /** JSON の文字列から SHA-256 の hex を求める (voiceKey() の実装とは独立に組む)。 */
 const sha256Hex = async (json: string): Promise<string> => {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(json),
-  );
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(json));
 
   return Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, "0"))
@@ -37,9 +34,7 @@ describe("voiceKey", () => {
   });
 
   it("voice のキー順が違っても同じ key になる (VOICE_KEYS 順に組み直す)", async () => {
-    const reversed = Object.fromEntries(
-      Object.entries(testVoice).reverse(),
-    ) as unknown as Voice;
+    const reversed = Object.fromEntries(Object.entries(testVoice).reverse()) as unknown as Voice;
     const a = await voiceKey({ text: "こんにちは", voice: testVoice });
     const b = await voiceKey({ text: "こんにちは", voice: reversed });
 
@@ -123,9 +118,7 @@ describe("mergeVoice", () => {
   });
 
   it("結果は VOICE_KEYS の順のキーを持つ", () => {
-    const reversed = Object.fromEntries(
-      Object.entries(testVoice).reverse(),
-    ) as unknown as Voice;
+    const reversed = Object.fromEntries(Object.entries(testVoice).reverse()) as unknown as Voice;
 
     expect(Object.keys(mergeVoice(reversed, { speed: 0.9 }))).toEqual([
       "speaker",
@@ -161,8 +154,6 @@ describe("mergeVoice", () => {
 
 describe("linePath", () => {
   it("slug と key から相対パスを組む", () => {
-    expect(linePath("00000000-sample", "abc123")).toBe(
-      "00000000-sample/assets/lines/abc123",
-    );
+    expect(linePath("00000000-sample", "abc123")).toBe("00000000-sample/assets/lines/abc123");
   });
 });

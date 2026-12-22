@@ -96,10 +96,7 @@ const makeDeps = (
     const url = String(input);
 
     if (url.includes("/speakers")) {
-      return new Response(
-        JSON.stringify([{ styles: [{ id: voice.speaker }] }]),
-        { status: 200 },
-      );
+      return new Response(JSON.stringify([{ styles: [{ id: voice.speaker }] }]), { status: 200 });
     }
 
     if (url.includes("/audio_query")) {
@@ -158,11 +155,7 @@ describe("generateMissing", () => {
   it("wav・json が両方無ければ生成する", async () => {
     const deps = makeDeps();
 
-    const result = await generateMissing(
-      "00000000-sample",
-      [{ voice, text: "こんにちは" }],
-      deps,
-    );
+    const result = await generateMissing("00000000-sample", [{ voice, text: "こんにちは" }], deps);
 
     expect(result).toEqual({ generated: 1, skipped: 0 });
 
@@ -173,9 +166,7 @@ describe("generateMissing", () => {
     // json は tmp に書いてから rename している。
     expect(deps.renames).toEqual([[`${jsonPath}.tmp`, jsonPath]]);
     // 保存先 dir (wav・json 共通) を書き込み前に作る。
-    expect(deps.mkdirs).toEqual([
-      path.join(PUBLIC_DIR, "00000000-sample", "assets", "lines"),
-    ]);
+    expect(deps.mkdirs).toEqual([path.join(PUBLIC_DIR, "00000000-sample", "assets", "lines")]);
 
     const written = JSON.parse(deps.writes.get(jsonPath) as string);
     expect(written.duration).toBeCloseTo(0.1, 6);
@@ -229,11 +220,7 @@ describe("generateMissing", () => {
     const key = await voiceKey({ voice, text: "こんにちは" });
     const deps = makeDeps({ existingKeys: new Set([key]) });
 
-    const result = await generateMissing(
-      "00000000-sample",
-      [{ voice, text: "こんにちは" }],
-      deps,
-    );
+    const result = await generateMissing("00000000-sample", [{ voice, text: "こんにちは" }], deps);
 
     expect(result).toEqual({ generated: 0, skipped: 1 });
     expect(deps.writes.size).toBe(0);
@@ -296,10 +283,7 @@ describe("generateMissing", () => {
       const url = String(input);
 
       if (url.includes("/speakers")) {
-        return new Response(
-          JSON.stringify([{ styles: [{ id: voice.speaker }] }]),
-          { status: 200 },
-        );
+        return new Response(JSON.stringify([{ styles: [{ id: voice.speaker }] }]), { status: 200 });
       }
       if (url.includes("/audio_query")) {
         return new Response(JSON.stringify(AUDIO_QUERY), { status: 200 });
@@ -313,11 +297,7 @@ describe("generateMissing", () => {
     const warn = vi.fn();
     deps.warn = warn;
 
-    await generateMissing(
-      "00000000-sample",
-      [{ voice, text: "こんにちは" }],
-      deps,
-    );
+    await generateMissing("00000000-sample", [{ voice, text: "こんにちは" }], deps);
 
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toMatch(/mora 合計と wav の実尺の差/);

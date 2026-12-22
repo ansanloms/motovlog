@@ -86,5 +86,5 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npx eslint "modules/${{ matrix.module }}"
+      - run: npx oxlint --deny-warnings "modules/${{ matrix.module }}"
       - run: npx vitest run "modules/${{ matrix.module }}/" --passWithNoTests

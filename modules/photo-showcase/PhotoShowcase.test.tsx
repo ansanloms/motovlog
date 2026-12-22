@@ -20,9 +20,7 @@ const propsOf = <T,>(element: ReactElement): T => element.props as T;
 /** 要素の children を配列で返す (null・false は除く)。 */
 const childrenOf = (element: ReactElement): ReactNode[] => {
   const { children } = propsOf<{ children?: ReactNode }>(element);
-  return (Array.isArray(children) ? children : [children]).filter((child) =>
-    isValidElement(child),
-  );
+  return (Array.isArray(children) ? children : [children]).filter((child) => isValidElement(child));
 };
 
 /** セル (.cell) の唯一の子の .box 要素を返す。 */
@@ -82,9 +80,7 @@ describe("PhotoShowcase", () => {
   });
 
   it("fit: contain を渡すと .frame の data-fit が contain になる", () => {
-    const tree = asElement(
-      PhotoShowcase({ photos: ["photo.jpg"], fit: "contain" }),
-    );
+    const tree = asElement(PhotoShowcase({ photos: ["photo.jpg"], fit: "contain" }));
     const frame = asElement(propsOf<{ children: ReactNode }>(tree).children);
     const frameProps = propsOf<{ "data-fit": string }>(frame);
 
@@ -100,17 +96,13 @@ describe("PhotoShowcase", () => {
     );
     const frame = asElement(propsOf<{ children: ReactNode }>(tree).children);
     const cells = propsOf<{ children: ReactNode }>(frame).children;
-    const cell = asElement(
-      Array.isArray(cells) ? (cells as readonly ReactNode[])[0] : cells,
-    );
+    const cell = asElement(Array.isArray(cells) ? (cells as readonly ReactNode[])[0] : cells);
 
     // PhotoVideoCell は PhotoShowcase.tsx 内のみの非公開コンポーネントなので、
     // 関数として直接呼んで 1 段レンダーし、内部の Video 要素の props を見る。
     const cellRender = cell.type as (props: unknown) => ReactNode;
     const rendered = boxOf(asElement(cellRender(cell.props)));
-    const video = asElement(
-      childrenOf(rendered).find((child) => asElement(child).type === Video),
-    );
+    const video = asElement(childrenOf(rendered).find((child) => asElement(child).type === Video));
 
     expect(video.type).toBe(Video);
     expect(video.props).toEqual({
@@ -133,16 +125,12 @@ describe("PhotoShowcase", () => {
     const [cell] = cellsOf([{ image: "photo.jpg" }]);
     const children = childrenOf(cell);
 
-    expect(propsOf<{ src: string }>(asElement(children[0])).src).toBe(
-      "photo.jpg",
-    );
+    expect(propsOf<{ src: string }>(asElement(children[0])).src).toBe("photo.jpg");
     expect(renderedCaptionOf(cell)).toBeNull();
   });
 
   it("caption は既定で bottom-left の要素として描かれ、文字を含む", () => {
-    const [cell] = cellsOf([
-      { image: "photo.jpg", caption: { text: "朝の峠道" } },
-    ]);
+    const [cell] = cellsOf([{ image: "photo.jpg", caption: { text: "朝の峠道" } }]);
     const rendered = captionOf(cell);
     const props = propsOf<{
       "data-position": string;
@@ -164,9 +152,7 @@ describe("PhotoShowcase", () => {
     ]);
     const rendered = captionOf(cell);
 
-    expect(
-      propsOf<{ "data-position": string }>(rendered)["data-position"],
-    ).toBe("top-right");
+    expect(propsOf<{ "data-position": string }>(rendered)["data-position"]).toBe("top-right");
   });
 
   it("動画にも caption を付けられる", () => {
@@ -175,14 +161,11 @@ describe("PhotoShowcase", () => {
     expect(childrenOf(cell)).toHaveLength(2);
   });
 
-  it.each(["", " ", "\n"])(
-    "写真の caption の text が %j なら caption を描かない",
-    (text) => {
-      const [cell] = cellsOf([{ image: "photo.jpg", caption: { text } }]);
+  it.each(["", " ", "\n"])("写真の caption の text が %j なら caption を描かない", (text) => {
+    const [cell] = cellsOf([{ image: "photo.jpg", caption: { text } }]);
 
-      expect(renderedCaptionOf(cell)).toBeNull();
-    },
-  );
+    expect(renderedCaptionOf(cell)).toBeNull();
+  });
 
   it("動画の caption の text が空なら caption を描かない", () => {
     const [cell] = cellsOf([{ video: "video.mp4", caption: { text: "" } }]);
@@ -193,8 +176,6 @@ describe("PhotoShowcase", () => {
   it("動画の caption の text が非空なら caption を描く", () => {
     const [cell] = cellsOf([{ video: "video.mp4", caption: { text: "動画" } }]);
 
-    expect(propsOf<{ children: ReactNode }>(captionOf(cell)).children).toBe(
-      "動画",
-    );
+    expect(propsOf<{ children: ReactNode }>(captionOf(cell)).children).toBe("動画");
   });
 });

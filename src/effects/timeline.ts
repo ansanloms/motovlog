@@ -95,9 +95,7 @@ const collectGroupMembers = (
 
 /** layers (層の列) 全体の終端 (item.at + item.duration の最大値)。 */
 const maxEnd = (layers: readonly ResolvedItem[][]): number =>
-  Math.max(
-    ...layers.flatMap((layer) => layer.map((item) => item.at + item.duration)),
-  );
+  Math.max(...layers.flatMap((layer) => layer.map((item) => item.at + item.duration)));
 
 /**
  * layer ごとに item の位置・尺を解決する。`at` (絶対秒または Anchor)・
@@ -158,14 +156,9 @@ export const resolveLayer = (
   const local = new Map<Item | PendingCutItem, ResolvedItem>();
   const lookup = (key: Item | PendingCutItem): ResolvedItem | undefined =>
     local.get(key) ?? resolved.get(key);
-  const hasEither = (key: Item | PendingCutItem): boolean =>
-    local.has(key) || resolved.has(key);
+  const hasEither = (key: Item | PendingCutItem): boolean => local.has(key) || resolved.has(key);
 
-  const resolveAnchor = (
-    anchor: Anchor,
-    entryIndex: number,
-    field: "at" | "until",
-  ): number => {
+  const resolveAnchor = (anchor: Anchor, entryIndex: number, field: "at" | "until"): number => {
     if (membership !== undefined && !membership.has(anchor.item)) {
       throw new Error(
         `timeline: ${layerLabel} の item ${entryIndex} の ${field} (Anchor): 塊の中の item は塊の外の item を参照できません`,
@@ -190,11 +183,7 @@ export const resolveLayer = (
   let cursor = prev ? prev.at + prev.duration : base;
   let pending: Transition | null = resume?.pending ?? null;
 
-  for (
-    let entryIndex = resume?.index ?? 0;
-    entryIndex < layer.length;
-    entryIndex++
-  ) {
+  for (let entryIndex = resume?.index ?? 0; entryIndex < layer.length; entryIndex++) {
     const entry = layer[entryIndex];
 
     if (entry.kind === "crossfade") {
@@ -268,14 +257,7 @@ export const resolveLayer = (
     }
 
     try {
-      const {
-        at,
-        after,
-        duration: explicitDuration,
-        until,
-        source,
-        ...rest
-      } = item;
+      const { at, after, duration: explicitDuration, until, source, ...rest } = item;
 
       const groupNode = isGroup(item.node) ? item.node : undefined;
 
@@ -285,11 +267,7 @@ export const resolveLayer = (
         );
       }
 
-      if (
-        explicitDuration === undefined &&
-        until === undefined &&
-        groupNode === undefined
-      ) {
+      if (explicitDuration === undefined && until === undefined && groupNode === undefined) {
         throw new Error(
           `timeline: ${layerLabel} の item ${entryIndex} は duration か until のどちらかが必要です`,
         );
@@ -367,9 +345,7 @@ export const resolveLayer = (
       let untilValue: number | undefined;
 
       if (until !== undefined) {
-        untilValue = isAnchor(until)
-          ? resolveAnchor(until, entryIndex, "until")
-          : until;
+        untilValue = isAnchor(until) ? resolveAnchor(until, entryIndex, "until") : until;
 
         if (!Number.isFinite(untilValue)) {
           throw new Error(
@@ -429,20 +405,13 @@ export const resolveLayer = (
         duration = contentEnd! - start;
       }
 
-      if (
-        contentEnd !== undefined &&
-        toFrame(contentEnd, fps) > toFrame(start + duration, fps)
-      ) {
+      if (contentEnd !== undefined && toFrame(contentEnd, fps) > toFrame(start + duration, fps)) {
         throw new Error(
           `timeline: ${layerLabel} の item ${entryIndex}: 塊の中の item が塊の尺を超えています`,
         );
       }
 
-      if (
-        rest.kind === "fade" &&
-        explicitDuration === undefined &&
-        rest.in + rest.out > duration
-      ) {
+      if (rest.kind === "fade" && explicitDuration === undefined && rest.in + rest.out > duration) {
         const durationSource = until !== undefined ? "until" : "塊の内容";
 
         throw new Error(
@@ -475,9 +444,7 @@ export const resolveLayer = (
         at: start,
         duration,
         ...(transitionIn !== undefined ? { transitionIn } : {}),
-        ...(innerLayers !== undefined
-          ? { group: { layers: innerLayers } }
-          : {}),
+        ...(innerLayers !== undefined ? { group: { layers: innerLayers } } : {}),
       } as ResolvedItem;
 
       local.set(item, resolvedItem);
@@ -538,7 +505,7 @@ const resolveLayersInRounds = (
   membership: Set<Item | PendingCutItem> | undefined,
   layerLabel: (layerIndex: number) => string,
 ): ResolvedItem[][] => {
-  const resolvedLayers: ResolvedItem[][] = new Array(layers.length);
+  const resolvedLayers = Array.from<ResolvedItem[]>({ length: layers.length });
   const resumeStates = new Map<number, LayerResumeState>();
 
   let remaining = layers.map((_, layerIndex) => layerIndex);
@@ -576,9 +543,7 @@ const resolveLayersInRounds = (
 
     if (resolved.size === resolvedSizeBefore) {
       const message =
-        lastBlockedError instanceof Error
-          ? lastBlockedError.message
-          : String(lastBlockedError);
+        lastBlockedError instanceof Error ? lastBlockedError.message : String(lastBlockedError);
 
       throw new Error(
         `${message} (参照先がどの layer にも置かれていないか、参照が循環しています。同じ layer の後ろの item への参照も循環になります)`,
@@ -635,10 +600,7 @@ const resolveGroupLayers = (
  * layers が空、または空の layer があれば throw する。fps は theme の定数で、
  * convert と composition が同じ値を使う (ADR-0003)。
  */
-export const timeline = (
-  layers: readonly Layer[],
-  options: TimelineOptions = {},
-): Timeline => {
+export const timeline = (layers: readonly Layer[], options: TimelineOptions = {}): Timeline => {
   const { width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT } = options;
 
   if (layers.length === 0) {

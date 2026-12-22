@@ -95,10 +95,7 @@ const isLineNode = (node: unknown): boolean =>
  * `@ts-expect-error` で呼ばれた場合に備えて実行時にも throw する。line() は
  * 戻り値が ReactNode のため型では弾けず、実行時にだけ throw する。
  */
-export const pan = (
-  node: ReactNode,
-  options: { from?: PanPoint; to?: PanPoint } = {},
-): PanNode => {
+export const pan = (node: ReactNode, options: { from?: PanPoint; to?: PanPoint } = {}): PanNode => {
   if (isGroup(node)) {
     throw new Error("pan: group() は渡せません");
   }
@@ -124,11 +121,7 @@ export const pan = (
   const from = resolvePoint("from", options.from);
   const to = resolvePoint("to", options.to, from);
 
-  if (
-    from.scale === 1 &&
-    to.scale === 1 &&
-    (from.x !== to.x || from.y !== to.y)
-  ) {
+  if (from.scale === 1 && to.scale === 1 && (from.x !== to.x || from.y !== to.y)) {
     throw new Error(
       "pan: x/y を動かすには from・to の少なくとも一方で scale を 1 より大きくしてください (scale が両端とも 1 では画面が動きません)",
     );
@@ -139,6 +132,4 @@ export const pan = (
 
 /** node が pan() の印かどうかを判定する。 */
 export const isPan = (node: unknown): node is PanNode =>
-  typeof node === "object" &&
-  node !== null &&
-  (node as { kind?: unknown }).kind === "pan";
+  typeof node === "object" && node !== null && (node as { kind?: unknown }).kind === "pan";

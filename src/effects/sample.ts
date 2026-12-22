@@ -37,6 +37,4 @@ export const sample = (render: (t: SampleTime) => ReactNode): SampleNode => ({
 
 /** node が sample() の印かどうかを判定する。 */
 export const isSample = (node: unknown): node is SampleNode =>
-  typeof node === "object" &&
-  node !== null &&
-  (node as { kind?: unknown }).kind === "sample";
+  typeof node === "object" && node !== null && (node as { kind?: unknown }).kind === "sample";

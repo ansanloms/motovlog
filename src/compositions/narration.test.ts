@@ -3,16 +3,7 @@ import { staticFile } from "remotion";
 import { describe, expect, it, vi } from "vitest";
 import { annotation } from "../components/index.tsx";
 import { Line } from "../../modules/subtitle/index.ts";
-import {
-  cut,
-  end,
-  fade,
-  frame,
-  group,
-  pan,
-  start,
-  timeline,
-} from "../effects/index.ts";
+import { cut, end, fade, frame, group, pan, start, timeline } from "../effects/index.ts";
 import type { CutItem, FadeItem, SampleNode } from "../effects/index.ts";
 import { bandTiming, characterTiming, subtitleTiming } from "../theme/index.ts";
 import type { LipsyncEntry, VoiceCache, VoiceOptions } from "../voice/cache.ts";
@@ -42,20 +33,16 @@ const fakeCache = (
 });
 
 /** fetchCacheFor に渡す 1 エントリ分の指定。数値だけなら duration (voice は既定)。 */
-type CacheSpec =
-  number | { duration: number; voice?: VoiceOptions; lipsync?: LipsyncEntry[] };
+type CacheSpec = number | { duration: number; voice?: VoiceOptions; lipsync?: LipsyncEntry[] };
 
 /**
  * text ごとの実尺 (voice・lipsync も指定可) から、URL に voiceKey({ text, voice })
  * の key を含むリクエストにだけ 200 で応答する fetchCache を組む。
  */
-const fetchCacheFor = async (
-  durationsByText: Record<string, CacheSpec>,
-): Promise<typeof fetch> => {
+const fetchCacheFor = async (durationsByText: Record<string, CacheSpec>): Promise<typeof fetch> => {
   const entries = await Promise.all(
     Object.entries(durationsByText).map(async ([text, spec]) => {
-      const { duration, voice, lipsync } =
-        typeof spec === "number" ? { duration: spec } : spec;
+      const { duration, voice, lipsync } = typeof spec === "number" ? { duration: spec } : spec;
       const key = await voiceKey({
         text,
         voice: mergeVoice(testVoice, voice),
@@ -116,11 +103,7 @@ describe("narration", () => {
 
     const {
       layers: [, speechLayer],
-    } = await narration(
-      [explicit],
-      { slug: "sample" },
-      { fetchCache, isStudio: () => false },
-    );
+    } = await narration([explicit], { slug: "sample" }, { fetchCache, isStudio: () => false });
 
     const a = speechLayer[0] as CutItem;
 
@@ -140,11 +123,7 @@ describe("narration", () => {
 
     const {
       layers: [bandLayer],
-    } = await narration(
-      [explicit],
-      { slug: "sample" },
-      { fetchCache, isStudio: () => false },
-    );
+    } = await narration([explicit], { slug: "sample" }, { fetchCache, isStudio: () => false });
 
     const span = bandLayer[0] as FadeItem;
 
@@ -159,9 +138,9 @@ describe("narration", () => {
   });
 
   it("items が空なら throw する", async () => {
-    await expect(
-      narration([], { slug: "sample" }, { isStudio: () => false }),
-    ).rejects.toThrow(/narration: 発話が 1 つもありません/);
+    await expect(narration([], { slug: "sample" }, { isStudio: () => false })).rejects.toThrow(
+      /narration: 発話が 1 つもありません/,
+    );
   });
 
   it("item の at にアンカーを渡すと throw する (narration() は下の layer を知らないため使えない)", async () => {
@@ -183,9 +162,7 @@ describe("narration", () => {
         { slug: "sample" },
         { isStudio: () => false },
       ),
-    ).rejects.toThrow(
-      /narration: frame\(\) は narration\(\) の item に置けません/,
-    );
+    ).rejects.toThrow(/narration: frame\(\) は narration\(\) の item に置けません/);
   });
 
   it("item の until を指定すると throw する (narration() は発話の実尺から duration を求めるため使えない)", async () => {
@@ -199,16 +176,10 @@ describe("narration", () => {
   });
 
   it("item の node に塊 (group) を渡すと throw する", async () => {
-    const g = group([
-      [cut(line({ by: defaultBy, text: "A" }), { at: 0, duration: 1 })],
-    ]);
+    const g = group([[cut(line({ by: defaultBy, text: "A" }), { at: 0, duration: 1 })]]);
 
     await expect(
-      narration(
-        [cut(g, { at: 0 })],
-        { slug: "sample" },
-        { isStudio: () => false },
-      ),
+      narration([cut(g, { at: 0 })], { slug: "sample" }, { isStudio: () => false }),
     ).rejects.toThrow(/narration の item に塊 \(group\) は置けません/);
   });
 
@@ -218,11 +189,7 @@ describe("narration", () => {
 
     const {
       layers: [, speechLayer],
-    } = await narration(
-      [input],
-      { slug: "sample" },
-      { fetchCache, isStudio: () => false },
-    );
+    } = await narration([input], { slug: "sample" }, { fetchCache, isStudio: () => false });
 
     expect((speechLayer[0] as CutItem).source).toBe(input);
   });
@@ -248,11 +215,7 @@ describe("narration", () => {
 
     const {
       layers: [, speechLayer],
-    } = await narration(
-      [input],
-      { slug: "sample" },
-      { fetchCache, isStudio: () => false },
-    );
+    } = await narration([input], { slug: "sample" }, { fetchCache, isStudio: () => false });
 
     expect((speechLayer[0] as CutItem).source).toBe(input);
   });
@@ -261,11 +224,7 @@ describe("narration", () => {
     const fetchCache = await fetchCacheFor({ A: 1 });
     const first = cut(line({ by: defaultBy, text: "A" }), { at: 0 });
 
-    const n = await narration(
-      [first],
-      { slug: "sample" },
-      { fetchCache, isStudio: () => false },
-    );
+    const n = await narration([first], { slug: "sample" }, { fetchCache, isStudio: () => false });
 
     const result = timeline([
       ...n.layers,
@@ -435,9 +394,7 @@ describe("narration", () => {
 
     expect(calls).toBe(3);
     expect(sleep).toHaveBeenCalledTimes(2);
-    expect((speechLayer[0] as CutItem).duration).toBe(
-      1.5 + subtitleTiming.tail,
-    );
+    expect((speechLayer[0] as CutItem).duration).toBe(1.5 + subtitleTiming.tail);
   });
 
   it("Studio でなければ 1 回で throw し、メッセージに URL と npm run dev を含む", async () => {
@@ -772,16 +729,14 @@ describe("narration", () => {
   });
 
   it("line() は voice: null と reading を同時に指定すると即 throw する", () => {
-    expect(() =>
-      line({ by: defaultBy, text: "A", voice: null, reading: "エー" }),
-    ).toThrow(/声無しの行 \(voice: null\) に reading は書けません/);
+    expect(() => line({ by: defaultBy, text: "A", voice: null, reading: "エー" })).toThrow(
+      /声無しの行 \(voice: null\) に reading は書けません/,
+    );
   });
 
   it("line() 直下に expression を渡すと即 throw する (by の中に書けというメッセージ、JS からの誤用対策)", () => {
     expect(() =>
-      line({ text: "A", expression: "x" } as unknown as Parameters<
-        typeof line
-      >[0]),
+      line({ text: "A", expression: "x" } as unknown as Parameters<typeof line>[0]),
     ).toThrow(/expression は by の中に書いてください/);
   });
 
@@ -791,9 +746,9 @@ describe("narration", () => {
       expressions: { normal: ["a.png"] },
     });
 
-    expect(() =>
-      line({ text: "A", by: { character: c, expression: "nope" } }),
-    ).toThrow(/by に無い表情 "nope" が指定されました/);
+    expect(() => line({ text: "A", by: { character: c, expression: "nope" } })).toThrow(
+      /by に無い表情 "nope" が指定されました/,
+    );
   });
 
   it("line() は by.expressions の prototype のキー (toString 等) を指定すると即 throw する (#11)", () => {
@@ -802,9 +757,9 @@ describe("narration", () => {
       expressions: { normal: ["a.png"] },
     });
 
-    expect(() =>
-      line({ text: "A", by: { character: c, expression: "toString" } }),
-    ).toThrow(/by に無い表情 "toString" が指定されました/);
+    expect(() => line({ text: "A", by: { character: c, expression: "toString" } })).toThrow(
+      /by に無い表情 "toString" が指定されました/,
+    );
   });
 
   it("line() は by: null を未指定扱いにせず resolveBy() のエラーを throw する", () => {
@@ -850,11 +805,7 @@ describe("narration", () => {
       expect(noFigure.layers).toHaveLength(2);
 
       const withFigure = await narration(
-        [
-          figure(c, {}, [
-            cut(line({ text: "B", by: c }), { at: characterTiming.lead }),
-          ]),
-        ],
+        [figure(c, {}, [cut(line({ text: "B", by: c }), { at: characterTiming.lead })])],
         { slug: "sample" },
         { fetchCache, isStudio: () => false },
       );
@@ -871,11 +822,7 @@ describe("narration", () => {
       });
 
       const n = await narration(
-        [
-          figure(c, {}, [
-            cut(line({ text: "A", by: c }), { at: characterTiming.lead }),
-          ]),
-        ],
+        [figure(c, {}, [cut(line({ text: "A", by: c }), { at: characterTiming.lead })])],
         { slug: "sample" },
         { fetchCache, isStudio: () => false },
       );
@@ -902,11 +849,7 @@ describe("narration", () => {
       const tail = 0.3;
 
       const n = await narration(
-        [
-          figure(c, { lead, tail }, [
-            cut(line({ text: "A", by: c }), { at: lead }),
-          ]),
-        ],
+        [figure(c, { lead, tail }, [cut(line({ text: "A", by: c }), { at: lead })])],
         { slug: "sample" },
         { fetchCache, isStudio: () => false },
       );
@@ -930,11 +873,7 @@ describe("narration", () => {
       });
 
       const withoutFade = await narration(
-        [
-          figure(c, {}, [
-            cut(line({ text: "A", by: c }), { at: characterTiming.lead }),
-          ]),
-        ],
+        [figure(c, {}, [cut(line({ text: "A", by: c }), { at: characterTiming.lead })])],
         { slug: "sample" },
         { fetchCache, isStudio: () => false },
       );
@@ -1007,9 +946,7 @@ describe("narration", () => {
           { slug: "sample" },
           { fetchCache, isStudio: () => false },
         ),
-      ).rejects.toThrow(
-        /narration: 立ち絵の括り \(1 個目\) の開始が塊の先頭より前になります/,
-      );
+      ).rejects.toThrow(/narration: 立ち絵の括り \(1 個目\) の開始が塊の先頭より前になります/);
     });
 
     it("括り同士が重なると throw する", async () => {
@@ -1024,21 +961,15 @@ describe("narration", () => {
           [
             // A: 立ち絵の開始 = at(1) − lead(既定 1) = 0 (>= 0 なので単独では throw しない)。
             // tail (既定 1) を含めた終端 = 1 + 1(duration) + 1(tail) = 3。
-            figure(c, {}, [
-              cut(line({ text: "A", by: c }), { at: 1, duration: 1 }),
-            ]),
+            figure(c, {}, [cut(line({ text: "A", by: c }), { at: 1, duration: 1 })]),
             // B: A の終端 (cursor 2) 以降でなければ layer 内の時間順違反になるため at: 2。
             // 立ち絵の開始 = at(2) − lead(既定 1) = 1 で、A の終端 (3) より前 = 重なる。
-            figure(c, {}, [
-              cut(line({ text: "B", by: c }), { at: 2, duration: 1 }),
-            ]),
+            figure(c, {}, [cut(line({ text: "B", by: c }), { at: 2, duration: 1 })]),
           ],
           { slug: "sample" },
           { fetchCache, isStudio: () => false },
         ),
-      ).rejects.toThrow(
-        /narration: 立ち絵の括り \(2 個目\) が前の括りと重なります/,
-      );
+      ).rejects.toThrow(/narration: 立ち絵の括り \(2 個目\) が前の括りと重なります/);
     });
 
     it("括りの中の item は配列の順のまま平らにして解決し、括りの後ろの item も speech も平らに書いた場合と同じ結果になる", async () => {
@@ -1050,9 +981,7 @@ describe("narration", () => {
 
       const grouped = await narration(
         [
-          figure(c, {}, [
-            cut(line({ text: "A", by: c }), { at: characterTiming.lead }),
-          ]),
+          figure(c, {}, [cut(line({ text: "A", by: c }), { at: characterTiming.lead })]),
           cut(line({ by: defaultBy, text: "B" }), { after: 0.5 }),
         ],
         { slug: "sample" },
@@ -1089,11 +1018,7 @@ describe("narration", () => {
       const fetchCache = await fetchCacheFor({ A: 1 });
       const first = cut(line({ by: defaultBy, text: "A" }), { at: 0 });
 
-      const n = await narration(
-        [first],
-        { slug: "sample" },
-        { fetchCache, isStudio: () => false },
-      );
+      const n = await narration([first], { slug: "sample" }, { fetchCache, isStudio: () => false });
 
       const result = timeline([
         [cut(n, { at: 5 })],
@@ -1116,8 +1041,6 @@ describe("narration", () => {
 
 describe("line() と pan()", () => {
   it("pan() は line() を実行時に throw する (型では弾けない)", () => {
-    expect(() => pan(line({ by: defaultBy, text: "こんにちは" }))).toThrow(
-      /line\(\)/,
-    );
+    expect(() => pan(line({ by: defaultBy, text: "こんにちは" }))).toThrow(/line\(\)/);
   });
 });

@@ -8,15 +8,11 @@ import { extractLines } from "./extract.ts";
 // isNarrationLineCall (#8) は import が実際の src/compositions/narration.ts
 // (line の実体) に解決されるものだけを発話の呼び出しと見なす。テストの
 // fixture もこの解決に乗るよう、実在するファイルへの相対パスで import する。
-const NARRATION_TS = fileURLToPath(
-  new URL("../../src/compositions/narration.ts", import.meta.url),
-);
+const NARRATION_TS = fileURLToPath(new URL("../../src/compositions/narration.ts", import.meta.url));
 
 // isCharacterCall (#39) も同様に、実在する src/compositions/character.ts
 // (character の実体) への相対パスで import する。
-const CHARACTER_TS = fileURLToPath(
-  new URL("../../src/compositions/character.ts", import.meta.url),
-);
+const CHARACTER_TS = fileURLToPath(new URL("../../src/compositions/character.ts", import.meta.url));
 
 // 利用側は lib の 5 入口 (ADR-0012) からも line()・character() を import
 // できる。実体を直接指す import と同じ扱いになることを確かめる。
@@ -24,9 +20,7 @@ const COMPOSITIONS_INDEX_TS = fileURLToPath(
   new URL("../../src/compositions/index.ts", import.meta.url),
 );
 
-const ROOT_INDEX_TS = fileURLToPath(
-  new URL("../../src/index.ts", import.meta.url),
-);
+const ROOT_INDEX_TS = fileURLToPath(new URL("../../src/index.ts", import.meta.url));
 
 const specifierFor = (dir: string, target: string): string => {
   const rel = path.relative(dir, target).split(path.sep).join("/");
@@ -34,11 +28,9 @@ const specifierFor = (dir: string, target: string): string => {
   return rel.startsWith(".") ? rel : `./${rel}`;
 };
 
-const lineSpecifierFor = (dir: string): string =>
-  specifierFor(dir, NARRATION_TS);
+const lineSpecifierFor = (dir: string): string => specifierFor(dir, NARRATION_TS);
 
-const characterSpecifierFor = (dir: string): string =>
-  specifierFor(dir, CHARACTER_TS);
+const characterSpecifierFor = (dir: string): string => specifierFor(dir, CHARACTER_TS);
 
 const lineImportFor = (dir: string, localName = "line"): string =>
   localName === "line"
@@ -352,9 +344,7 @@ describe("extractLines", () => {
   it("reading が変数参照 (非リテラル) なら位置付きエラーになる", async () => {
     const source = `${PRELUDE}\nconst r = "a"; line({ by: defaultHero, text: "x", reading: r });`;
 
-    await expect(extractLines(source, FILE)).rejects.toThrow(
-      /timeline\.ts:\d+:\d+.*リテラル/,
-    );
+    await expect(extractLines(source, FILE)).rejects.toThrow(/timeline\.ts:\d+:\d+.*リテラル/);
   });
 
   it("reading が空文字なら位置付きエラーになる", async () => {
@@ -404,17 +394,13 @@ describe("extractLines", () => {
   it("text が変数参照なら位置付きエラーになる", async () => {
     const source = `${PRELUDE}\nconst t = "a"; line({ by: defaultHero, text: t });`;
 
-    await expect(extractLines(source, FILE)).rejects.toThrow(
-      /timeline\.ts:\d+:\d+.*リテラル/,
-    );
+    await expect(extractLines(source, FILE)).rejects.toThrow(/timeline\.ts:\d+:\d+.*リテラル/);
   });
 
   it("text が置換ありテンプレートリテラルなら位置付きエラーになる", async () => {
     const source = `${PRELUDE}\nconst t = 1; line({ by: defaultHero, text: \`x\${t}\` });`;
 
-    await expect(extractLines(source, FILE)).rejects.toThrow(
-      /timeline\.ts:\d+:\d+.*リテラル/,
-    );
+    await expect(extractLines(source, FILE)).rejects.toThrow(/timeline\.ts:\d+:\d+.*リテラル/);
   });
 
   it("text が置換無しテンプレートリテラルなら通る", async () => {
@@ -438,9 +424,7 @@ describe("extractLines", () => {
   it("text が配列で要素に非リテラルを含むと位置付きエラーになる", async () => {
     const source = `${PRELUDE}\nconst t = "a"; line({ by: defaultHero, text: ["こんにちは", t] });`;
 
-    await expect(extractLines(source, FILE)).rejects.toThrow(
-      /timeline\.ts:\d+:\d+.*リテラル/,
-    );
+    await expect(extractLines(source, FILE)).rejects.toThrow(/timeline\.ts:\d+:\d+.*リテラル/);
   });
 
   it("text が空配列なら位置付きエラーになる", async () => {
@@ -454,25 +438,19 @@ describe("extractLines", () => {
   it("line() の同じプロパティが重複していれば位置付きエラーになる", async () => {
     const source = `${PRELUDE}\nline({ by: defaultHero, text: "a", text: "b" });`;
 
-    await expect(extractLines(source, FILE)).rejects.toThrow(
-      /timeline\.ts:\d+:\d+.*重複/,
-    );
+    await expect(extractLines(source, FILE)).rejects.toThrow(/timeline\.ts:\d+:\d+.*重複/);
   });
 
   it("voice のプロパティが重複していれば位置付きエラーになる", async () => {
     const source = `${PRELUDE}\nline({ by: defaultHero, text: "a", voice: { speaker: 1, speaker: 2 } });`;
 
-    await expect(extractLines(source, FILE)).rejects.toThrow(
-      /timeline\.ts:\d+:\d+.*重複/,
-    );
+    await expect(extractLines(source, FILE)).rejects.toThrow(/timeline\.ts:\d+:\d+.*重複/);
   });
 
   it("text が無ければ位置付きエラーになる", async () => {
     const source = `${PRELUDE}\nline({ by: defaultHero, voice: { speaker: 1 } });`;
 
-    await expect(extractLines(source, FILE)).rejects.toThrow(
-      /text がありません/,
-    );
+    await expect(extractLines(source, FILE)).rejects.toThrow(/text がありません/);
   });
 
   it("voice に未知のキーがあれば位置付きエラーになる", async () => {
@@ -643,9 +621,7 @@ describe("extractLines", () => {
     );
     const source = fs.readFileSync(timelinePath, "utf-8");
 
-    await expect(extractLines(source, timelinePath)).rejects.toThrow(
-      /評価できません/,
-    );
+    await expect(extractLines(source, timelinePath)).rejects.toThrow(/評価できません/);
   });
 
   it("voice が存在しない export の参照なら位置付きエラーになる", async () => {
@@ -655,9 +631,7 @@ describe("extractLines", () => {
     `);
     const source = fs.readFileSync(timelinePath, "utf-8");
 
-    await expect(extractLines(source, timelinePath)).rejects.toThrow(
-      /export missing がありません/,
-    );
+    await expect(extractLines(source, timelinePath)).rejects.toThrow(/export missing がありません/);
   });
 
   it("voice の import 先が読み込めなければ位置付きエラーになる", async () => {
@@ -667,9 +641,7 @@ describe("extractLines", () => {
     `);
     const source = fs.readFileSync(timelinePath, "utf-8");
 
-    await expect(extractLines(source, timelinePath)).rejects.toThrow(
-      /読み込めません/,
-    );
+    await expect(extractLines(source, timelinePath)).rejects.toThrow(/読み込めません/);
   });
 
   it("line() に未知のプロパティがあれば位置付きエラーになる", async () => {
@@ -762,9 +734,7 @@ describe("extractLines", () => {
       `;
 
       await expect(extractLines(source, FILE)).resolves.toEqual({
-        lines: [
-          { text: "a", voice: { ...FULL_VOICE, speaker: 13, speed: 0.9 } },
-        ],
+        lines: [{ text: "a", voice: { ...FULL_VOICE, speaker: 13, speed: 0.9 } }],
         silent: 0,
       });
     });
@@ -1028,9 +998,7 @@ describe("extractLines", () => {
     it("声無し (voice: null) の line() でも by が無ければ位置付きエラーになる", async () => {
       const source = `${LINE_IMPORT}\nline({ text: "a", voice: null });`;
 
-      await expect(extractLines(source, FILE)).rejects.toThrow(
-        /line\(\) に by がありません/,
-      );
+      await expect(extractLines(source, FILE)).rejects.toThrow(/line\(\) に by がありません/);
     });
 
     it("voice: null の line() では by がプロパティアクセスでも落ちない", async () => {
@@ -1064,7 +1032,8 @@ describe("extractLines", () => {
 
   describe("loadModule のキャッシュバスト (#1)", () => {
     it("import 先のファイルを書き換えて mtime が変われば、再抽出で新しい voice を読む", async () => {
-      const characterSource = (voice: number) => (dir: string) => `
+      const characterSource = (voice: number) => (dir: string) =>
+        `
         ${characterImportFor(dir)}
         export const hero = character({
           voice: { ...${FV}, speaker: ${voice} },
@@ -1086,20 +1055,13 @@ describe("extractLines", () => {
         silent: 0,
       });
 
-      const charactersPath = path.join(
-        path.dirname(timelinePath),
-        "characters.ts",
-      );
-      fs.writeFileSync(
-        charactersPath,
-        characterSource(2)(path.dirname(timelinePath)),
-      );
+      const charactersPath = path.join(path.dirname(timelinePath), "characters.ts");
+      fs.writeFileSync(charactersPath, characterSource(2)(path.dirname(timelinePath)));
 
       // 同一プロセス内の書き込みは mtime が変わらないことがある (整数秒
       // 粒度のファイルシステム等) ため、明示的に未来へずらす (dev 中の
       // 実際の再保存でも mtime さえ変われば再読み込みされることの確認)。
-      const futureEpochSeconds =
-        Temporal.Now.instant().epochMilliseconds / 1000 + 60;
+      const futureEpochSeconds = Temporal.Now.instant().epochMilliseconds / 1000 + 60;
       fs.utimesSync(charactersPath, futureEpochSeconds, futureEpochSeconds);
 
       await expect(extractLines(source, timelinePath)).resolves.toEqual({

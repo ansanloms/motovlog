@@ -48,10 +48,7 @@ type Props = {
 /** キャプションを描く。帯は .box (cover では枠、contain では見える媒体の矩形) に対して置く。 */
 const CaptionBand: React.FC<{ caption?: Caption }> = ({ caption }) =>
   caption && caption.text.trim() !== "" ? (
-    <div
-      className={styles.caption}
-      data-position={caption.position ?? "bottom-left"}
-    >
+    <div className={styles.caption} data-position={caption.position ?? "bottom-left"}>
       {caption.text}
     </div>
   ) : null;
@@ -63,21 +60,14 @@ const PhotoVideoCell: React.FC<{
 }> = ({ photo, fit }) => (
   <div className={styles.cell}>
     <div className={styles.box}>
-      <Video
-        src={photo.video}
-        trimBefore={photo.trimBefore}
-        volume={0}
-        objectFit={fit}
-      />
+      <Video src={photo.video} trimBefore={photo.trimBefore} volume={0} objectFit={fit} />
       <CaptionBand caption={photo.caption} />
     </div>
   </div>
 );
 
 /** photos の写真要素 1 個を描く (文字列は URL のみ、PhotoImage はキャプション付き)。 */
-const PhotoImageCell: React.FC<{ photo: string | PhotoImage }> = ({
-  photo,
-}) => {
+const PhotoImageCell: React.FC<{ photo: string | PhotoImage }> = ({ photo }) => {
   const { image, caption } =
     typeof photo === "string" ? { image: photo, caption: undefined } : photo;
 

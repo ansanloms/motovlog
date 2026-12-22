@@ -4,11 +4,5 @@ export { FadeGainContext, useFadeGain } from "./fadeGain.ts";
 export { previewSrc } from "./previewSrc.ts";
 export { joinLines } from "./text.ts";
 export type { TextLines } from "./text.ts";
-export {
-  applyGain,
-  assertVolume,
-  toVolumeProp,
-  useVolumeProp,
-  volumeAt,
-} from "./volume.ts";
+export { applyGain, assertVolume, toVolumeProp, useVolumeProp, volumeAt } from "./volume.ts";
 export type { Volume, VolumePoint } from "./volume.ts";

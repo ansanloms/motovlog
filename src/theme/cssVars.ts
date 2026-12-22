@@ -68,9 +68,7 @@ const addLayoutVars = (
   layout: Record<string, string | number>,
 ): void => {
   for (const [key, value] of Object.entries(layout)) {
-    vars[`--${prefix}-${toKebabCase(key)}`] = isRawValueKey(key)
-      ? `${value}`
-      : `${value}px`;
+    vars[`--${prefix}-${toKebabCase(key)}`] = isRawValueKey(key) ? `${value}` : `${value}px`;
   }
 };
 
@@ -79,10 +77,7 @@ const addLayoutVars = (
  * の style に流し込み、各コンポーネントの CSS は var(--...) で参照する。
  * design の :root と同名の変数名にし、design の :root と 1 対 1 で突き合わせられるようにする。
  */
-export const themeCssVars = (
-  palette: Palette,
-  fontFamily: string,
-): Record<string, string> => {
+export const themeCssVars = (palette: Palette, fontFamily: string): Record<string, string> => {
   const vars: Record<string, string> = {
     "--font": fontFamily,
     "--scrim-height": `${scrim.height}px`,
