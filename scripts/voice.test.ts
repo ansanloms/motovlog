@@ -1,23 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSetup } from "../src/setup.ts";
-import {
-  createRunQueue,
-  noLinesWarning,
-  readVoicevoxUrl,
-  resolveSlugArg,
-} from "./voice.ts";
+import { createRunQueue, noLinesWarning, readVoicevoxUrl, resolveSlugArg } from "./voice.ts";
 
 describe("resolveSlugArg", () => {
   it("引数 (先頭の非フラグ) が env より優先される", () => {
-    expect(
-      resolveSlugArg(["20260101-foo"], { REMOTION_PROJECT: "20260101-bar" }),
-    ).toBe("20260101-foo");
+    expect(resolveSlugArg(["20260101-foo"], { REMOTION_PROJECT: "20260101-bar" })).toBe(
+      "20260101-foo",
+    );
   });
 
   it("引数が無ければ env (REMOTION_PROJECT) を使う", () => {
-    expect(resolveSlugArg([], { REMOTION_PROJECT: "20260101-bar" })).toBe(
-      "20260101-bar",
-    );
+    expect(resolveSlugArg([], { REMOTION_PROJECT: "20260101-bar" })).toBe("20260101-bar");
   });
 
   it("引数も env も無ければ configure() の defaultProject になる", () => {

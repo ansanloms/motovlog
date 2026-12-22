@@ -33,11 +33,7 @@ import type { NarrationItem, Speech } from "./narration.ts";
 export type { MouthKey } from "./character.ts";
 
 const isMouthVowel = (value: string): value is Exclude<MouthKey, "n"> =>
-  value === "a" ||
-  value === "i" ||
-  value === "u" ||
-  value === "e" ||
-  value === "o";
+  value === "a" || value === "i" || value === "u" || value === "e" || value === "o";
 
 /**
  * lipsync の vowel を MouthKey に直接マップできる場合はその値、できない
@@ -60,10 +56,7 @@ const mouthKeyOfVowel = (vowel: string): MouthKey | undefined => {
  * MouthKey を返す ("cl" (促音の無音区間) は自身の口の形を持たず、直前の
  * 口の形を維持するため)。見つからなければ "n"。
  */
-const previousMouthKey = (
-  entries: readonly LipsyncEntry[],
-  beforeIndex: number,
-): MouthKey => {
+const previousMouthKey = (entries: readonly LipsyncEntry[], beforeIndex: number): MouthKey => {
   for (let i = beforeIndex - 1; i >= 0; i--) {
     const key = mouthKeyOfVowel(entries[i].vowel);
 
@@ -76,10 +69,7 @@ const previousMouthKey = (
 };
 
 /** entries[index] の MouthKey を返す。直接マップできなければ前を遡る。 */
-const mouthKeyAt = (
-  entries: readonly LipsyncEntry[],
-  index: number,
-): MouthKey => {
+const mouthKeyAt = (entries: readonly LipsyncEntry[], index: number): MouthKey => {
   const key = mouthKeyOfVowel(entries[index].vowel);
 
   return key ?? previousMouthKey(entries, index);
@@ -94,10 +84,7 @@ const mouthKeyAt = (
  * (mouthKeyAt() が直接マップできない vowel ("cl" 等) の場合はさらに遡る)。
  * どの entry の start も local を超える (= 最初の entry より前) なら "n"。
  */
-const mouthFromLocal = (
-  entries: readonly LipsyncEntry[],
-  local: number,
-): MouthKey => {
+const mouthFromLocal = (entries: readonly LipsyncEntry[], local: number): MouthKey => {
   for (let i = entries.length - 1; i >= 0; i--) {
     if (entries[i].start <= local) {
       return mouthKeyAt(entries, i);
@@ -124,10 +111,7 @@ const mouthFromLocal = (
  * (次の発話が前の発話の途中で始まる) では後から始まった方を優先する
  * (#3)。speech は figure() が呼び出し側の character 宛に絞り込んだ後の列。
  */
-export const mouthAt = (
-  absolute: number,
-  speech: readonly Speech[],
-): MouthKey => {
+export const mouthAt = (absolute: number, speech: readonly Speech[]): MouthKey => {
   let current: Speech | undefined;
   const nowFrame = toFrame(absolute, fps);
 
@@ -135,11 +119,7 @@ export const mouthAt = (
     const startFrame = toFrame(s.at, fps);
     const endFrame = toFrame(s.at + s.duration, fps);
 
-    if (
-      startFrame <= nowFrame &&
-      nowFrame < endFrame &&
-      (!current || s.at > current.at)
-    ) {
+    if (startFrame <= nowFrame && nowFrame < endFrame && (!current || s.at > current.at)) {
       current = s;
     }
   }
@@ -214,10 +194,7 @@ type BlinkTiming = {
  * (ADR-0011)。`(absolute mod blinkInterval) >= blinkInterval - blinkClosed`
  * で閉じる (周期の頭は開眼、末尾の blinkClosed 秒だけ閉じる)。
  */
-export const isBlinking = (
-  absolute: number,
-  timing: BlinkTiming = characterTiming,
-): boolean => {
+export const isBlinking = (absolute: number, timing: BlinkTiming = characterTiming): boolean => {
   const phase = absolute % timing.blinkInterval;
 
   return phase >= timing.blinkInterval - timing.blinkClosed;
@@ -293,9 +270,7 @@ const resolveExpressionName = (
   const initial = expression ?? expressionNames[0];
 
   if (!Object.hasOwn(character.expressions, initial)) {
-    throw new Error(
-      `${caller}(): character に無い表情 "${initial}" が指定されました`,
-    );
+    throw new Error(`${caller}(): character に無い表情 "${initial}" が指定されました`);
   }
 
   return initial;
@@ -307,10 +282,7 @@ const resolveExpressionName = (
  * 口パクをせず、開眼・無音の口 ("n") で固定する (ADR-0011)。expression は
  * character.expressions のキー (省略時は最初のキー)、無ければ throw する。
  */
-export const figureLayers = (
-  character: Character,
-  expression?: string,
-): readonly string[] => {
+export const figureLayers = (character: Character, expression?: string): readonly string[] => {
   const name = resolveExpressionName(character, expression, "figureLayers");
   const layers = character.expressions[name].map(resolveFigureLayer);
 
@@ -347,34 +319,23 @@ export const figureNode = (
     readonly side?: "left" | "right";
   },
 ): SampleNode => {
-  const initial = resolveExpressionName(
-    character,
-    options.expression,
-    "figureNode",
-  );
+  const initial = resolveExpressionName(character, options.expression, "figureNode");
   const explicit = options.expression !== undefined;
 
   const ownSpeech = options.speech.filter((s) => s.by === character);
 
-  const resolvedExpressions: Record<string, readonly FigureLayer[]> =
-    Object.fromEntries(
-      Object.entries(character.expressions).map(([name, layers]) => [
-        name,
-        layers.map(resolveFigureLayer),
-      ]),
-    );
+  const resolvedExpressions: Record<string, readonly FigureLayer[]> = Object.fromEntries(
+    Object.entries(character.expressions).map(([name, layers]) => [
+      name,
+      layers.map(resolveFigureLayer),
+    ]),
+  );
 
   return sample((t) => {
     const itemStart = t.absolute - t.seconds;
     const blinking = isBlinking(t.absolute);
     const mouth = mouthAt(t.absolute, ownSpeech);
-    const expression = expressionAt(
-      t.absolute,
-      itemStart,
-      initial,
-      ownSpeech,
-      explicit,
-    );
+    const expression = expressionAt(t.absolute, itemStart, initial, ownSpeech, explicit);
     const layers = resolvedExpressions[expression];
     const sources = layerSources(layers, { blinking, mouth });
 

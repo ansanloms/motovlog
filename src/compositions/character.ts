@@ -49,8 +49,7 @@ export type Character = {
  * line()・thumbnail() の by に渡せる値。character() の参照 (表情は既定) か、
  * `{ character, expression? }` の形 (表情を明示する) のどちらか。
  */
-export type ByRef =
-  Character | { readonly character: Character; readonly expression?: string };
+export type ByRef = Character | { readonly character: Character; readonly expression?: string };
 
 /** layer が EyesLayer かどうかを判定する。 */
 export const isEyesLayer = (layer: FigureLayer): layer is EyesLayer =>
@@ -72,9 +71,7 @@ export const character = (definition: Character): Character => {
   const badVoices = missingVoiceKeys(definition.voice);
 
   if (badVoices.length > 0) {
-    throw new Error(
-      `character(): voice の項目が数値ではありません: ${badVoices.join("・")}`,
-    );
+    throw new Error(`character(): voice の項目が数値ではありません: ${badVoices.join("・")}`);
   }
 
   const names = Object.keys(definition.expressions);
@@ -85,9 +82,7 @@ export const character = (definition: Character): Character => {
 
   for (const name of names) {
     if (definition.expressions[name].length === 0) {
-      throw new Error(
-        `character(): expressions.${name} には 1 つ以上のレイヤーが要ります`,
-      );
+      throw new Error(`character(): expressions.${name} には 1 つ以上のレイヤーが要ります`);
     }
   }
 
@@ -109,9 +104,7 @@ const looksLikeCharacter = (value: unknown): value is Character =>
  * character が Character でない場合は、型では弾けない JS からの誤用として
  * 生の TypeError ではなく Error を throw する。
  */
-export const resolveBy = (
-  by: ByRef,
-): { character: Character; expression?: string } => {
+export const resolveBy = (by: ByRef): { character: Character; expression?: string } => {
   if (looksLikeCharacter(by)) {
     return { character: by };
   }

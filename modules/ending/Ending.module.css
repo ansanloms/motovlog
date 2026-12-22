@@ -51,8 +51,7 @@
   height: var(--ending-row-height);
   padding: var(--ending-row-padding-y) 0;
   box-sizing: border-box;
-  border-bottom: 1px solid
-    rgba(var(--surface-rgb), var(--ending-row-rule-alpha));
+  border-bottom: 1px solid rgba(var(--surface-rgb), var(--ending-row-rule-alpha));
 }
 
 .label {

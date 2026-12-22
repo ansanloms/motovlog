@@ -13,9 +13,7 @@ import type { Voice, VoiceOptions } from "./cache.ts";
  * 既存の音声キャッシュが全部無効になるため。
  */
 const normalizeVoice = (voice: Voice): Voice =>
-  Object.fromEntries(
-    VOICE_KEYS.map((key) => [key, voice[key]]),
-  ) as unknown as Voice;
+  Object.fromEntries(VOICE_KEYS.map((key) => [key, voice[key]])) as unknown as Voice;
 
 /**
  * base (line().by の voice、全項目を持つ) に voice (line() 自身の差分) を
@@ -47,10 +45,7 @@ export const voiceKey = async (params: {
     ...(reading !== undefined ? { reading } : {}),
     voice: normalizeVoice(voice),
   });
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(json),
-  );
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(json));
 
   return Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, "0"))
@@ -58,5 +53,4 @@ export const voiceKey = async (params: {
 };
 
 /** key から <slug>/assets/lines/<key> (拡張子なし) の projects/ (public dir) 相対パスを組む。 */
-export const linePath = (slug: string, key: string): string =>
-  `${slug}/assets/lines/${key}`;
+export const linePath = (slug: string, key: string): string => `${slug}/assets/lines/${key}`;

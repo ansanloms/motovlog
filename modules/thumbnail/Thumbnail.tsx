@@ -24,12 +24,7 @@ type Props = {
  * URL 列への解決) は src/compositions/thumbnail.ts が行い、ここは受け取った
  * 列をそのまま重ねて描くだけ (ADR-0011)。
  */
-export const Thumbnail: React.FC<Props> = ({
-  photo,
-  badge,
-  title,
-  character,
-}) => {
+export const Thumbnail: React.FC<Props> = ({ photo, badge, title, character }) => {
   return (
     <AbsoluteFill>
       <Img src={photo} className={styles.photo} />

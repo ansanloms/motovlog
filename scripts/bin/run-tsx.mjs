@@ -19,11 +19,9 @@ export const runTsx = (scriptUrl) => {
   const tsxCli = createRequire(import.meta.url).resolve("tsx/cli");
   const scriptPath = fileURLToPath(scriptUrl);
 
-  const child = spawn(
-    process.execPath,
-    [tsxCli, scriptPath, ...process.argv.slice(2)],
-    { stdio: "inherit" },
-  );
+  const child = spawn(process.execPath, [tsxCli, scriptPath, ...process.argv.slice(2)], {
+    stdio: "inherit",
+  });
 
   const forwardSignal = (signal) => {
     child.kill(signal);

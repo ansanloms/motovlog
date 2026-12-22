@@ -32,6 +32,4 @@ export const group = (layers: readonly Layer[]): GroupNode => {
 
 /** node が group() の印かどうかを判定する。 */
 export const isGroup = (node: unknown): node is GroupNode =>
-  typeof node === "object" &&
-  node !== null &&
-  (node as { kind?: unknown }).kind === "group";
+  typeof node === "object" && node !== null && (node as { kind?: unknown }).kind === "group";

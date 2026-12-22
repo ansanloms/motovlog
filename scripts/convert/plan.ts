@@ -30,8 +30,7 @@ export const parseConvertArgs = (
 ): { slug: string; inputs: string[] } | null => {
   const separatorIndex = args.indexOf("--");
   const flags = separatorIndex === -1 ? args : args.slice(0, separatorIndex);
-  const positional =
-    separatorIndex === -1 ? args : args.slice(separatorIndex + 1);
+  const positional = separatorIndex === -1 ? args : args.slice(separatorIndex + 1);
 
   if (flags.some((arg) => arg === "--help" || arg === "-h")) {
     return null;
@@ -67,9 +66,7 @@ export const gopFromFps = (fps: number): number => {
   const gop = Math.round(fps);
 
   if (gop < 1) {
-    throw new Error(
-      `fps (src/theme/timing.ts) が不正です (正の数で、丸めた値が 1 以上): ${fps}`,
-    );
+    throw new Error(`fps (src/theme/timing.ts) が不正です (正の数で、丸めた値が 1 以上): ${fps}`);
   }
 
   return gop;
@@ -104,9 +101,7 @@ export const checkDuplicateOutputs = (inFiles: string[]): void => {
     const prior = seen.get(name);
 
     if (prior !== undefined) {
-      throw new Error(
-        `出力先 (${name}.mp4) が重複しています: ${prior} と ${inFile}`,
-      );
+      throw new Error(`出力先 (${name}.mp4) が重複しています: ${prior} と ${inFile}`);
     }
 
     seen.set(name, inFile);
@@ -119,9 +114,7 @@ export const nvencEnv = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => {
 
   return {
     ...env,
-    LD_LIBRARY_PATH: existing
-      ? `/usr/lib/wsl/lib:${existing}`
-      : "/usr/lib/wsl/lib",
+    LD_LIBRARY_PATH: existing ? `/usr/lib/wsl/lib:${existing}` : "/usr/lib/wsl/lib",
   };
 };
 
@@ -178,17 +171,13 @@ export const previewHeight = (env: NodeJS.ProcessEnv): number => {
   }
 
   if (!/^\d+$/.test(raw)) {
-    throw new Error(
-      `PREVIEW_HEIGHT が不正です: ${raw} (2 以上の偶数を指定する)`,
-    );
+    throw new Error(`PREVIEW_HEIGHT が不正です: ${raw} (2 以上の偶数を指定する)`);
   }
 
   const value = Number.parseInt(raw, 10);
 
   if (value < 2 || value % 2 !== 0) {
-    throw new Error(
-      `PREVIEW_HEIGHT が不正です: ${raw} (2 以上の偶数を指定する)`,
-    );
+    throw new Error(`PREVIEW_HEIGHT が不正です: ${raw} (2 以上の偶数を指定する)`);
   }
 
   return value;
@@ -431,8 +420,7 @@ export const runConvert = async (
 
   deps.mkdir(outDir);
 
-  const envFor = (e: Encoder): NodeJS.ProcessEnv =>
-    e === "nvenc" ? nvencEnv(deps.env) : deps.env;
+  const envFor = (e: Encoder): NodeJS.ProcessEnv => (e === "nvenc" ? nvencEnv(deps.env) : deps.env);
 
   // 1 本のエンコードを tmp へ書いて target へ rename するまでの共通処理。
   // nvenc が失敗したら libx264 で再試行し、以降 (このファイルのプロキシ・
@@ -458,23 +446,16 @@ export const runConvert = async (
         }
 
         if (code !== 0) {
-          deps.warn(
-            `warn: nvenc に失敗したため libx264 で再試行します: ${p.label}`,
-          );
+          deps.warn(`warn: nvenc に失敗したため libx264 で再試行します: ${p.label}`);
 
-          const retryCode = await deps.ffmpeg(
-            p.buildArgs("libx264"),
-            envFor("libx264"),
-          );
+          const retryCode = await deps.ffmpeg(p.buildArgs("libx264"), envFor("libx264"));
 
           if (signal?.aborted) {
             throw new ConvertAbortedError();
           }
 
           if (retryCode !== 0) {
-            throw new Error(
-              `ffmpeg が失敗しました (exit ${retryCode}): ${p.label}`,
-            );
+            throw new Error(`ffmpeg が失敗しました (exit ${retryCode}): ${p.label}`);
           }
 
           usedEncoder = "libx264";
@@ -484,10 +465,7 @@ export const runConvert = async (
           deps.warn("warn: 以降のファイルは libx264 で変換します");
         }
       } else {
-        const code = await deps.ffmpeg(
-          p.buildArgs("libx264"),
-          envFor("libx264"),
-        );
+        const code = await deps.ffmpeg(p.buildArgs("libx264"), envFor("libx264"));
 
         if (signal?.aborted) {
           throw new ConvertAbortedError();
@@ -541,8 +519,7 @@ export const runConvert = async (
         tmp,
         target: output,
         label: inFile,
-        buildArgs: (e) =>
-          encodeArgs({ encoder: e, input: inFile, output: tmp, fps, gop }),
+        buildArgs: (e) => encodeArgs({ encoder: e, input: inFile, output: tmp, fps, gop }),
       });
 
       deps.log(`done: ${output} (${usedEncoder})`);

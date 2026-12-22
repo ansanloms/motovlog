@@ -8,12 +8,7 @@ export { group, isGroup } from "./group.ts";
 export { isPan, pan } from "./pan.ts";
 export { isSample, sample } from "./sample.ts";
 export { Stage } from "./Stage.tsx";
-export {
-  DEFAULT_HEIGHT,
-  DEFAULT_WIDTH,
-  resolveLayer,
-  timeline,
-} from "./timeline.ts";
+export { DEFAULT_HEIGHT, DEFAULT_WIDTH, resolveLayer, timeline } from "./timeline.ts";
 export type {
   Anchor,
   CutItem,

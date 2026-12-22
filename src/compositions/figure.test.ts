@@ -153,9 +153,7 @@ describe("expressionAt", () => {
   });
 
   it("expression を持たない発話は表情を変えない", () => {
-    const s: readonly Speech[] = [
-      { at: 1, duration: 1, lipsync: [], by: hero },
-    ];
+    const s: readonly Speech[] = [{ at: 1, duration: 1, lipsync: [], by: hero }];
 
     expect(expressionAt(2, 0, "normal", s, false)).toBe("normal");
   });
@@ -246,20 +244,17 @@ describe("isBlinking", () => {
 
 describe("layerSources", () => {
   it("静止画 (文字列) はそのまま", () => {
-    expect(
-      layerSources(["a.png", "b.png"], { blinking: false, mouth: "n" }),
-    ).toEqual(["a.png", "b.png"]);
+    expect(layerSources(["a.png", "b.png"], { blinking: false, mouth: "n" })).toEqual([
+      "a.png",
+      "b.png",
+    ]);
   });
 
   it("目レイヤーは blinking で開閉を選ぶ", () => {
     const layers = [{ eyes: { open: "open.png", closed: "closed.png" } }];
 
-    expect(layerSources(layers, { blinking: false, mouth: "n" })).toEqual([
-      "open.png",
-    ]);
-    expect(layerSources(layers, { blinking: true, mouth: "n" })).toEqual([
-      "closed.png",
-    ]);
+    expect(layerSources(layers, { blinking: false, mouth: "n" })).toEqual(["open.png"]);
+    expect(layerSources(layers, { blinking: true, mouth: "n" })).toEqual(["closed.png"]);
   });
 
   it("口レイヤーは mouth で母音を選ぶ", () => {
@@ -276,20 +271,12 @@ describe("layerSources", () => {
       },
     ];
 
-    expect(layerSources(layers, { blinking: false, mouth: "a" })).toEqual([
-      "a.png",
-    ]);
-    expect(layerSources(layers, { blinking: false, mouth: "n" })).toEqual([
-      "n.png",
-    ]);
+    expect(layerSources(layers, { blinking: false, mouth: "a" })).toEqual(["a.png"]);
+    expect(layerSources(layers, { blinking: false, mouth: "n" })).toEqual(["n.png"]);
   });
 
   it("下から上の順を保つ", () => {
-    const layers = [
-      "body.png",
-      { eyes: { open: "open.png", closed: "closed.png" } },
-      "brows.png",
-    ];
+    const layers = ["body.png", { eyes: { open: "open.png", closed: "closed.png" } }, "brows.png"];
 
     expect(layerSources(layers, { blinking: true, mouth: "n" })).toEqual([
       "body.png",
@@ -307,9 +294,7 @@ describe("figureNode", () => {
   });
 
   it("expressions に無い expression を指定すると throw する", () => {
-    expect(() => figureNode(hero, { expression: "unknown", speech })).toThrow(
-      /unknown/,
-    );
+    expect(() => figureNode(hero, { expression: "unknown", speech })).toThrow(/unknown/);
   });
 
   it("render() は Figure 要素を返し、layers が目パチ・口パク・表情から決まる", () => {
@@ -352,9 +337,7 @@ describe("figureNode", () => {
   });
 
   it("他の character 宛の発話は無視する (自分宛だけを使う)", () => {
-    const mixed: readonly Speech[] = [
-      { at: 0, duration: 10, lipsync: entriesA, by: other },
-    ];
+    const mixed: readonly Speech[] = [{ at: 0, duration: 10, lipsync: entriesA, by: other }];
     const node = figureNode(hero, { speech: mixed });
 
     const rendered = node.render({ frame: 0, seconds: 0, absolute: 0.15 });
@@ -439,9 +422,7 @@ describe("figureNode", () => {
   });
 
   it("expressions の prototype のキー (toString 等) を指定すると throw する (#11)", () => {
-    expect(() => figureNode(hero, { expression: "toString", speech })).toThrow(
-      /toString/,
-    );
+    expect(() => figureNode(hero, { expression: "toString", speech })).toThrow(/toString/);
   });
 
   it("itemStart の浮動小数の丸め誤差でちらつかない (#14)", () => {
@@ -553,21 +534,15 @@ describe("figure (括り、ADR-0014)", () => {
   });
 
   it("lead が NaN なら throw する", () => {
-    expect(() => figure(hero, { lead: NaN }, [dummyItem])).toThrow(
-      /lead が不正です \(NaN\)/,
-    );
+    expect(() => figure(hero, { lead: NaN }, [dummyItem])).toThrow(/lead が不正です \(NaN\)/);
   });
 
   it("tail が負なら throw する", () => {
-    expect(() => figure(hero, { tail: -1 }, [dummyItem])).toThrow(
-      /tail が不正です \(-1\)/,
-    );
+    expect(() => figure(hero, { tail: -1 }, [dummyItem])).toThrow(/tail が不正です \(-1\)/);
   });
 
   it("in が負なら throw する", () => {
-    expect(() => figure(hero, { in: -0.1 }, [dummyItem])).toThrow(
-      /in が不正です \(-0\.1\)/,
-    );
+    expect(() => figure(hero, { in: -0.1 }, [dummyItem])).toThrow(/in が不正です \(-0\.1\)/);
   });
 });
 

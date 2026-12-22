@@ -16,9 +16,7 @@ export type MotovlogProps = {
  * project の timeline.ts (timeline() の戻り値) を読み、fps・width・height・
  * 尺を composition に反映する。
  */
-export const calculateMetadata: CalculateMetadataFunction<
-  MotovlogProps
-> = async ({ props }) => {
+export const calculateMetadata: CalculateMetadataFunction<MotovlogProps> = async ({ props }) => {
   const timeline = await loadTimeline(props.slug);
 
   return {
@@ -26,8 +24,7 @@ export const calculateMetadata: CalculateMetadataFunction<
     width: timeline.width,
     height: timeline.height,
     // Stage と同じ終端基準の丸めで下限 1 フレームを保証する。
-    durationInFrames: toFrameSpan(0, timeline.durationSec, timeline.fps)
-      .durationInFrames,
+    durationInFrames: toFrameSpan(0, timeline.durationSec, timeline.fps).durationInFrames,
     props,
   };
 };
@@ -40,8 +37,6 @@ export const Motovlog: React.FC<MotovlogProps> = ({ slug }) => {
   const [timeline, setTimeline] = useState<Timeline | null>(null);
 
   useEffect(() => {
-    // slug が変わったら旧 project の描画を消してから読み直す。
-    setTimeline(null);
     let cancelled = false;
     const handle = delayRender("load timeline");
 
@@ -63,6 +58,8 @@ export const Motovlog: React.FC<MotovlogProps> = ({ slug }) => {
     return () => {
       cancelled = true;
       continueRender(handle);
+      // slug が変わったら旧 project の描画を消してから読み直す。
+      setTimeline(null);
     };
   }, [slug]);
 

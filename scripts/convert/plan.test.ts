@@ -56,15 +56,15 @@ describe("parseConvertArgs", () => {
   });
 
   it("未知の -- オプションは throw する", () => {
-    expect(() =>
-      parseConvertArgs(["--xyz", "20260817-jododaira", "a.mp4"]),
-    ).toThrow("不明なオプションです: --xyz");
+    expect(() => parseConvertArgs(["--xyz", "20260817-jododaira", "a.mp4"])).toThrow(
+      "不明なオプションです: --xyz",
+    );
   });
 
   it("--fps=<n> も不明なオプションとして throw する (fps は theme の定数)", () => {
-    expect(() =>
-      parseConvertArgs(["--fps=60", "20260817-jododaira", "a.mp4"]),
-    ).toThrow("不明なオプションです: --fps=60");
+    expect(() => parseConvertArgs(["--fps=60", "20260817-jododaira", "a.mp4"])).toThrow(
+      "不明なオプションです: --fps=60",
+    );
   });
 
   it("--help は null を返す", () => {
@@ -87,9 +87,7 @@ describe("parseConvertArgs", () => {
   });
 
   it("-- の後の --foo は不明なオプションではなく位置引数 (inputs) として読む", () => {
-    expect(
-      parseConvertArgs(["--", "20260817-jododaira", "--foo", "a.mp4"]),
-    ).toEqual({
+    expect(parseConvertArgs(["--", "20260817-jododaira", "--foo", "a.mp4"])).toEqual({
       slug: "20260817-jododaira",
       inputs: ["--foo", "a.mp4"],
     });
@@ -118,9 +116,7 @@ describe("outputName", () => {
   });
 
   it("拡張子だけのファイル名は拒否する", () => {
-    expect(() => outputName(".mp4")).toThrow(
-      "ファイル名が拡張子だけです: .mp4",
-    );
+    expect(() => outputName(".mp4")).toThrow("ファイル名が拡張子だけです: .mp4");
   });
 });
 
@@ -420,10 +416,7 @@ describe("runConvert", () => {
   it("(a) probe 成功・2 本とも nvenc 成功なら nvenc で done し、プロキシも作る", async () => {
     const { deps, calls, renames, logs, warns } = makeDeps(() => 0);
 
-    await runConvert(
-      { inputs: ["a.mp4", "b.mkv"], outDir: "/out", fps: 30, gop: 30 },
-      deps,
-    );
+    await runConvert({ inputs: ["a.mp4", "b.mkv"], outDir: "/out", fps: 30, gop: 30 }, deps);
 
     const doneLogs = logs.filter((line) => line.startsWith("done:"));
     expect(doneLogs).toEqual([
@@ -454,10 +447,7 @@ describe("runConvert", () => {
       return 0;
     });
 
-    await runConvert(
-      { inputs: ["a.mp4", "b.mkv"], outDir: "/out", fps: 30, gop: 30 },
-      deps,
-    );
+    await runConvert({ inputs: ["a.mp4", "b.mkv"], outDir: "/out", fps: 30, gop: 30 }, deps);
 
     expect(logs.filter((line) => line.startsWith("done:"))).toEqual([
       "done: /out/a.mp4 (libx264)",
@@ -476,14 +466,9 @@ describe("runConvert", () => {
   });
 
   it("(c) probe 失敗なら全部 libx264 で変換する", async () => {
-    const { deps, calls, logs, warns } = makeDeps((call, index) =>
-      index === 0 ? 1 : 0,
-    );
+    const { deps, calls, logs, warns } = makeDeps((call, index) => (index === 0 ? 1 : 0));
 
-    await runConvert(
-      { inputs: ["a.mp4", "b.mkv"], outDir: "/out", fps: 30, gop: 30 },
-      deps,
-    );
+    await runConvert({ inputs: ["a.mp4", "b.mkv"], outDir: "/out", fps: 30, gop: 30 }, deps);
 
     expect(logs.filter((line) => line.startsWith("done:"))).toEqual([
       "done: /out/a.mp4 (libx264)",
@@ -493,18 +478,13 @@ describe("runConvert", () => {
     ]);
     expect(warns).toEqual(["warn: nvenc が使えないため libx264 で変換します"]);
     // probe 自体は h264_nvenc で打つので 1 回だけ含まれる。encode 側には含まれない。
-    expect(
-      calls.filter((call) => call.args.includes("h264_nvenc")),
-    ).toHaveLength(1);
+    expect(calls.filter((call) => call.args.includes("h264_nvenc"))).toHaveLength(1);
   });
 
   it("(d) 本体の出力が既に存在する入力は本体の ffmpeg を呼ばないが、プロキシは作る", async () => {
     const { deps, calls, logs } = makeDeps(() => 0, ["/out/a.mp4"]);
 
-    await runConvert(
-      { inputs: ["a.mp4", "b.mkv"], outDir: "/out", fps: 30, gop: 30 },
-      deps,
-    );
+    await runConvert({ inputs: ["a.mp4", "b.mkv"], outDir: "/out", fps: 30, gop: 30 }, deps);
 
     expect(logs).toContain("skip: /out/a.mp4 は既に存在します");
     // probe (1 回) + a.mp4 のプロキシ encode (1 回、本体は skip されるので
@@ -527,9 +507,7 @@ describe("runConvert", () => {
     ).rejects.toThrow("ffmpeg が失敗しました (exit 1): a.mp4");
 
     expect(unlinks).toEqual(["/out/.tmp.a.mp4"]);
-    expect(warns).toContain(
-      "warn: nvenc に失敗したため libx264 で再試行します: a.mp4",
-    );
+    expect(warns).toContain("warn: nvenc に失敗したため libx264 で再試行します: a.mp4");
   });
 
   it("(f) rename が失敗したら tmp を unlink し、onTmp(null) を通知したうえで例外を投げる", async () => {
@@ -586,9 +564,7 @@ describe("runConvert", () => {
     // 再試行 (3 回目の呼び出し) は起きない。
     expect(calls).toHaveLength(2);
     expect(unlinks).toEqual(["/out/.tmp.a.mp4"]);
-    expect(warns).not.toContain(
-      "warn: nvenc に失敗したため libx264 で再試行します: a.mp4",
-    );
+    expect(warns).not.toContain("warn: nvenc に失敗したため libx264 で再試行します: a.mp4");
     expect(logs.filter((line) => line.startsWith("done:"))).toEqual([]);
   });
 
@@ -623,10 +599,7 @@ describe("runConvert", () => {
   it("(j) 本体を作った後、その出力を入力にしてプロキシを作る", async () => {
     const { deps, calls, renames, logs } = makeDeps(() => 0);
 
-    await runConvert(
-      { inputs: ["a.mp4"], outDir: "/out", fps: 30, gop: 30 },
-      deps,
-    );
+    await runConvert({ inputs: ["a.mp4"], outDir: "/out", fps: 30, gop: 30 }, deps);
 
     // 0: probe, 1: 本体 encode, 2: プロキシ encode。
     expect(calls).toHaveLength(3);
@@ -652,10 +625,7 @@ describe("runConvert", () => {
   it("(k) 本体は既に存在するがプロキシが無ければプロキシだけ作る", async () => {
     const { deps, calls, logs } = makeDeps(() => 0, ["/out/a.mp4"]);
 
-    await runConvert(
-      { inputs: ["a.mp4"], outDir: "/out", fps: 30, gop: 30 },
-      deps,
-    );
+    await runConvert({ inputs: ["a.mp4"], outDir: "/out", fps: 30, gop: 30 }, deps);
 
     expect(logs).toContain("skip: /out/a.mp4 は既に存在します");
     // probe + プロキシ encode の 2 回だけ。本体は skip されるので呼ばれない。
@@ -663,15 +633,9 @@ describe("runConvert", () => {
   });
 
   it("(l) 本体・プロキシとも既に存在すれば encode を 1 回も呼ばない", async () => {
-    const { deps, calls, logs } = makeDeps(
-      () => 0,
-      ["/out/a.mp4", "/out/a.preview.mp4"],
-    );
+    const { deps, calls, logs } = makeDeps(() => 0, ["/out/a.mp4", "/out/a.preview.mp4"]);
 
-    await runConvert(
-      { inputs: ["a.mp4"], outDir: "/out", fps: 30, gop: 30 },
-      deps,
-    );
+    await runConvert({ inputs: ["a.mp4"], outDir: "/out", fps: 30, gop: 30 }, deps);
 
     expect(logs).toContain("skip: /out/a.mp4 は既に存在します");
     expect(logs).toContain("skip: /out/a.preview.mp4 は既に存在します");
@@ -695,9 +659,7 @@ describe("runConvert", () => {
 
     expect(unlinks).toEqual(["/out/.tmp.a.preview.mp4"]);
     expect(renames).toEqual([{ from: "/out/.tmp.a.mp4", to: "/out/a.mp4" }]);
-    expect(warns).toContain(
-      "warn: nvenc に失敗したため libx264 で再試行します: /out/a.mp4",
-    );
+    expect(warns).toContain("warn: nvenc に失敗したため libx264 で再試行します: /out/a.mp4");
   });
 
   it("(n) プロキシの nvenc encode 中に abort されたら ConvertAbortedError を投げる", async () => {
@@ -729,16 +691,11 @@ describe("runConvert", () => {
     // より libx264 の再試行は起きない。
     expect(calls).toHaveLength(3);
     expect(unlinks).toEqual(["/out/.tmp.a.preview.mp4"]);
-    expect(warns).not.toContain(
-      "warn: nvenc に失敗したため libx264 で再試行します: /out/a.mp4",
-    );
+    expect(warns).not.toContain("warn: nvenc に失敗したため libx264 で再試行します: /out/a.mp4");
   });
 
   it("(o) .preview.mp4 の入力は本体・プロキシとも処理せずスキップする", async () => {
-    const { deps, calls, logs } = makeDeps(
-      () => 0,
-      ["/out/a.mp4", "/out/a.preview.mp4"],
-    );
+    const { deps, calls, logs } = makeDeps(() => 0, ["/out/a.mp4", "/out/a.preview.mp4"]);
 
     await runConvert(
       { inputs: ["a.mp4", "a.preview.mp4"], outDir: "/out", fps: 30, gop: 30 },
@@ -746,9 +703,7 @@ describe("runConvert", () => {
     );
 
     expect(logs).toContain("skip: a.preview.mp4 はプロキシです");
-    expect(logs.some((line) => line.includes("a.preview.preview.mp4"))).toBe(
-      false,
-    );
+    expect(logs.some((line) => line.includes("a.preview.preview.mp4"))).toBe(false);
     // probe のみ。a.mp4 は本体・プロキシとも既存なのでスキップし、
     // a.preview.mp4 はプロキシ入力としてスキップするので ffmpeg は呼ばれない。
     expect(calls).toHaveLength(1);
@@ -758,10 +713,7 @@ describe("runConvert", () => {
     const { deps, calls } = makeDeps(() => 0);
     deps.env = { PREVIEW_HEIGHT: "360" };
 
-    await runConvert(
-      { inputs: ["a.mp4"], outDir: "/out", fps: 30, gop: 30 },
-      deps,
-    );
+    await runConvert({ inputs: ["a.mp4"], outDir: "/out", fps: 30, gop: 30 }, deps);
 
     // 0: probe, 1: 本体 encode, 2: プロキシ encode。
     expect(calls[2].args).toContain("scale=-2:360");
@@ -773,9 +725,7 @@ describe("runConvert", () => {
 
     await expect(
       runConvert({ inputs: ["a.mp4"], outDir: "/out", fps: 30, gop: 30 }, deps),
-    ).rejects.toThrow(
-      "PREVIEW_HEIGHT が不正です: 361 (2 以上の偶数を指定する)",
-    );
+    ).rejects.toThrow("PREVIEW_HEIGHT が不正です: 361 (2 以上の偶数を指定する)");
 
     expect(calls).toHaveLength(0);
   });

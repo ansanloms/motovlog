@@ -97,8 +97,7 @@ export const subtitleLayout = {
 } as const;
 
 /** scrim の 3 段のグラデーション停止点 (bottom・top で共有)。 */
-const scrimStops =
-  "rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0)";
+const scrimStops = "rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0)";
 
 /** T&M「画面配置」「字幕の出し方」節。 */
 export const scrim = {

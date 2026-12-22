@@ -12,10 +12,7 @@ export type Volume = number | readonly VolumePoint[];
  * 前は最初の点の値、最後の点より後は最後の点の値でクランプする。同じ値の
  * 2 点は音量を保持し、違う値の 2 点はフェードになる。
  */
-export const volumeAt = (
-  points: readonly VolumePoint[],
-  seconds: number,
-): number => {
+export const volumeAt = (points: readonly VolumePoint[], seconds: number): number => {
   if (points.length === 0) {
     throw new Error("volume: 折れ線が空です");
   }
@@ -60,14 +57,8 @@ export const assertVolume = (volume: Volume): void => {
   let prevAt: number | undefined;
 
   volume.forEach((point, index) => {
-    if (
-      !Number.isFinite(point.volume) ||
-      point.volume < 0 ||
-      point.volume > 1
-    ) {
-      throw new Error(
-        `volume: ${index} 番目の volume が不正です (${point.volume})`,
-      );
+    if (!Number.isFinite(point.volume) || point.volume < 0 || point.volume > 1) {
+      throw new Error(`volume: ${index} 番目の volume が不正です (${point.volume})`);
     }
 
     if (!Number.isFinite(point.at) || point.at < 0) {
@@ -75,9 +66,7 @@ export const assertVolume = (volume: Volume): void => {
     }
 
     if (prevAt !== undefined && point.at <= prevAt) {
-      throw new Error(
-        `volume: at は狭義単調増加である必要があります (${prevAt} -> ${point.at})`,
-      );
+      throw new Error(`volume: at は狭義単調増加である必要があります (${prevAt} -> ${point.at})`);
     }
 
     prevAt = point.at;
@@ -89,10 +78,7 @@ export const assertVolume = (volume: Volume): void => {
  * そのまま返し、折れ線なら frame (メディア再生開始が 0) を fps で秒に
  * 換算して volumeAt を呼ぶ関数を返す。
  */
-export const toVolumeProp = (
-  volume: Volume,
-  fps: number,
-): number | ((frame: number) => number) => {
+export const toVolumeProp = (volume: Volume, fps: number): number | ((frame: number) => number) => {
   if (typeof volume === "number") {
     return volume;
   }
@@ -134,8 +120,5 @@ export const useVolumeProp = (
 ): number | ((frame: number) => number) => {
   const gain = useFadeGain();
 
-  return useMemo(
-    () => applyGain(toVolumeProp(volume, fps), gain),
-    [volume, fps, gain],
-  );
+  return useMemo(() => applyGain(toVolumeProp(volume, fps), gain), [volume, fps, gain]);
 };

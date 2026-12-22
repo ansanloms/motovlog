@@ -9,9 +9,7 @@ describe("displayText", () => {
   });
 
   it("複数出現をすべて展開する", () => {
-    expect(displayText("{東京|とうきょう}から{大阪|おおさか}まで")).toBe(
-      "東京から大阪まで",
-    );
+    expect(displayText("{東京|とうきょう}から{大阪|おおさか}まで")).toBe("東京から大阪まで");
   });
 
   it("記法が無ければそのまま返す", () => {
@@ -52,9 +50,7 @@ describe("readingText", () => {
 
 describe("assertReadingNotation", () => {
   it("正常な {漢字|よみ} は throw しない", () => {
-    expect(() =>
-      assertReadingNotation("今日は{浄土平|じょうどだいら}まで走った。"),
-    ).not.toThrow();
+    expect(() => assertReadingNotation("今日は{浄土平|じょうどだいら}まで走った。")).not.toThrow();
   });
 
   it("記法が無ければ throw しない", () => {
@@ -68,21 +64,15 @@ describe("assertReadingNotation", () => {
   });
 
   it("よみ側が空 ({漢字|}) なら throw する", () => {
-    expect(() => assertReadingNotation("{浄土平|}")).toThrow(
-      /\{漢字\|よみ\} の形で書いてください/,
-    );
+    expect(() => assertReadingNotation("{浄土平|}")).toThrow(/\{漢字\|よみ\} の形で書いてください/);
   });
 
   it("両方空 ({|}) なら throw する", () => {
-    expect(() => assertReadingNotation("{|}")).toThrow(
-      /\{漢字\|よみ\} の形で書いてください/,
-    );
+    expect(() => assertReadingNotation("{|}")).toThrow(/\{漢字\|よみ\} の形で書いてください/);
   });
 
   it("| が無い {…} なら throw する", () => {
-    expect(() => assertReadingNotation("{浄土平}")).toThrow(
-      /\{漢字\|よみ\} の形で書いてください/,
-    );
+    expect(() => assertReadingNotation("{浄土平}")).toThrow(/\{漢字\|よみ\} の形で書いてください/);
   });
 
   it("入れ子 ({猫{犬|いぬ}}) なら throw する", () => {
@@ -92,14 +82,10 @@ describe("assertReadingNotation", () => {
   });
 
   it("閉じ忘れ ({猫|ねこ) なら throw する", () => {
-    expect(() => assertReadingNotation("{猫|ねこ")).toThrow(
-      /\{漢字\|よみ\} の形で書いてください/,
-    );
+    expect(() => assertReadingNotation("{猫|ねこ")).toThrow(/\{漢字\|よみ\} の形で書いてください/);
   });
 
   it("開き忘れ (猫|ねこ}) なら throw する", () => {
-    expect(() => assertReadingNotation("猫|ねこ}")).toThrow(
-      /\{漢字\|よみ\} の形で書いてください/,
-    );
+    expect(() => assertReadingNotation("猫|ねこ}")).toThrow(/\{漢字\|よみ\} の形で書いてください/);
   });
 });

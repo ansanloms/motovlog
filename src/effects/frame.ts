@@ -9,6 +9,4 @@ export const frame = (): FrameMarker => ({ kind: "frame" });
 
 /** node が frame() の印かどうかを判定する。 */
 export const isFrame = (node: unknown): node is FrameMarker =>
-  typeof node === "object" &&
-  node !== null &&
-  (node as { kind?: unknown }).kind === "frame";
+  typeof node === "object" && node !== null && (node as { kind?: unknown }).kind === "frame";

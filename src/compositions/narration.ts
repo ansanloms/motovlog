@@ -46,15 +46,7 @@ import { getRemotionEnvironment, staticFile } from "remotion";
 import { Line, subtitleBand } from "../../modules/subtitle/index.ts";
 import type { TextLines } from "../../modules/core/text.ts";
 import { joinLines } from "../../modules/core/text.ts";
-import {
-  cut,
-  fade,
-  group,
-  isFrame,
-  isGroup,
-  resolveLayer,
-  toFrame,
-} from "../effects/index.ts";
+import { cut, fade, group, isFrame, isGroup, resolveLayer, toFrame } from "../effects/index.ts";
 import type {
   CutItem,
   FadeItem,
@@ -69,12 +61,7 @@ import type {
 } from "../effects/index.ts";
 import { LINE_MARKER_NAME } from "../effects/pan.ts";
 import { resolveProjectSlug } from "../project/load.ts";
-import {
-  bandTiming,
-  characterTiming,
-  fps,
-  subtitleTiming,
-} from "../theme/index.ts";
+import { bandTiming, characterTiming, fps, subtitleTiming } from "../theme/index.ts";
 import { isVoiceCache } from "../voice/cache.ts";
 import type { LipsyncEntry, VoiceCache, VoiceOptions } from "../voice/cache.ts";
 import { linePath, mergeVoice, voiceKey } from "../voice/key.ts";
@@ -167,8 +154,7 @@ export const line = (props: LineProps): ReactNode => {
 
   assertReadingNotation(text);
 
-  const reading =
-    props.reading !== undefined ? joinLines(props.reading) : undefined;
+  const reading = props.reading !== undefined ? joinLines(props.reading) : undefined;
 
   if (reading === "") {
     throw new Error(
@@ -181,18 +167,14 @@ export const line = (props: LineProps): ReactNode => {
   }
 
   if (props.voice === null && reading !== undefined) {
-    throw new Error(
-      `line(): 声無しの行 (voice: null) に reading は書けません: ${text}`,
-    );
+    throw new Error(`line(): 声無しの行 (voice: null) に reading は書けません: ${text}`);
   }
 
   const resolved = resolveBy(props.by);
 
   if (resolved.expression !== undefined) {
     if (!Object.hasOwn(resolved.character.expressions, resolved.expression)) {
-      throw new Error(
-        `line(): by に無い表情 "${resolved.expression}" が指定されました: ${text}`,
-      );
+      throw new Error(`line(): by に無い表情 "${resolved.expression}" が指定されました: ${text}`);
     }
   }
 
@@ -259,10 +241,7 @@ const tryFetchVoiceCache = async (
  * (Studio でも rendering でもない環境、isStudio が false) では 1 回だけ試し、
  * 無ければ即エラー。
  */
-const waitForVoiceCache = async (
-  url: string,
-  deps: NarrationDeps,
-): Promise<VoiceCache> => {
+const waitForVoiceCache = async (url: string, deps: NarrationDeps): Promise<VoiceCache> => {
   const maxAttempts = deps.isStudio()
     ? Math.max(1, Math.floor(deps.waitTimeoutMs / deps.waitIntervalMs) + 1)
     : 1;
@@ -503,8 +482,7 @@ export const narration = async (
         // (明示必須)。
         return resolveNoAudioDurations(
           item,
-          () =>
-            `narration: item ${index} は voice: null (声無し) なので duration が要ります`,
+          () => `narration: item ${index} は voice: null (声無し) なので duration が要ります`,
         );
       }
 
@@ -528,8 +506,7 @@ export const narration = async (
 
     return resolveNoAudioDurations(
       item,
-      () =>
-        `narration: item ${index} は line() (発話) ではなく、duration も指定されていません`,
+      () => `narration: item ${index} は line() (発話) ではなく、duration も指定されていません`,
     );
   });
 
@@ -538,8 +515,7 @@ export const narration = async (
   // 実尺 (line() は positionDuration) を埋めた仮 layer を resolveLayer() で
   // 解決し、at (開始秒) を求める。
   const tempLayer: Item[] = flatItems.map(
-    (item, index) =>
-      ({ ...item, duration: durations[index].positionDuration }) as Item,
+    (item, index) => ({ ...item, duration: durations[index].positionDuration }) as Item,
   );
 
   let resolvedItems: ResolvedItem[];
@@ -557,8 +533,7 @@ export const narration = async (
   const speechLayer: Item[] = [];
   const speechEntries: Speech[] = [];
   const lineItems: NarrationItem[] = [];
-  const bandInputs: { start: number; speechEnd: number; captionEnd: number }[] =
-    [];
+  const bandInputs: { start: number; speechEnd: number; captionEnd: number }[] = [];
   // index ごとの発話 layer への実際の掲載区間 (figure() の括りの境界の計算に使う)。
   const emittedSpans: { at: number; duration: number }[] = [];
 
@@ -640,9 +615,7 @@ export const narration = async (
     } else {
       const next = resolvedItems[index + 1];
       const withTail = cacheDuration + subtitleTiming.tail;
-      captionDuration = next
-        ? Math.min(withTail, next.at - resolved.at)
-        : withTail;
+      captionDuration = next ? Math.min(withTail, next.at - resolved.at) : withTail;
     }
 
     const captionEnd = resolved.at + captionDuration;
@@ -714,13 +687,8 @@ export const narration = async (
         );
       }
 
-      if (
-        previousFigureEnd !== undefined &&
-        toFrame(at, fps) < toFrame(previousFigureEnd, fps)
-      ) {
-        throw new Error(
-          `narration: 立ち絵の括り (${groupNumber} 個目) が前の括りと重なります`,
-        );
+      if (previousFigureEnd !== undefined && toFrame(at, fps) < toFrame(previousFigureEnd, fps)) {
+        throw new Error(`narration: 立ち絵の括り (${groupNumber} 個目) が前の括りと重なります`);
       }
 
       previousFigureEnd = figureEnd;
@@ -732,8 +700,7 @@ export const narration = async (
       });
       const duration = figureEnd - at;
 
-      return figureGroup.options.in !== undefined ||
-        figureGroup.options.out !== undefined
+      return figureGroup.options.in !== undefined || figureGroup.options.out !== undefined
         ? fade(node, {
             at,
             duration,
@@ -745,9 +712,7 @@ export const narration = async (
   );
 
   const layers: Layer[] =
-    figureLayer.length > 0
-      ? [figureLayer, bandLayer, speechLayer]
-      : [bandLayer, speechLayer];
+    figureLayer.length > 0 ? [figureLayer, bandLayer, speechLayer] : [bandLayer, speechLayer];
 
   return { ...group(layers), speech: speechEntries, lines: lineItems };
 };

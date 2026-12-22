@@ -1,13 +1,24 @@
 {
   "name": "@ansanloms/motovlog",
   "version": "0.6.0",
+  "private": true,
   "description": "Remotion で車載動画を作るテンプレート",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/ansanloms/motovlog.git"
   },
-  "license": "MIT",
-  "private": true,
+  "bin": {
+    "motovlog-convert": "scripts/bin/convert.mjs",
+    "motovlog-dev": "scripts/bin/dev.mjs",
+    "motovlog-voice": "scripts/bin/voice.mjs"
+  },
+  "files": [
+    "src",
+    "modules",
+    "scripts",
+    "!**/*.test.*"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./effects": "./src/effects/index.ts",
@@ -17,21 +28,36 @@
     "./compositions/character": "./src/compositions/character.ts",
     "./modules/*": "./modules/*/index.ts"
   },
-  "files": [
-    "src",
-    "modules",
-    "scripts",
-    "!**/*.test.*"
-  ],
-  "bin": {
-    "motovlog-voice": "scripts/bin/voice.mjs",
-    "motovlog-dev": "scripts/bin/dev.mjs",
-    "motovlog-convert": "scripts/bin/convert.mjs"
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "build": "remotion bundle",
+    "upgrade": "scripts/remotion-upgrade.sh",
+    "lint": "oxlint --deny-warnings && tsc && oxfmt --check",
+    "fix": "oxlint --fix && oxfmt",
+    "test": "vitest run",
+    "convert": "tsx scripts/convert-movie.ts",
+    "render": "tsx scripts/voice.ts && remotion render Motovlog"
   },
   "dependencies": {
     "temporal-polyfill": "1.0.6",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.529",
+    "@remotion/google-fonts": "4.0.529",
+    "@remotion/media": "4.0.529",
+    "@remotion/video-matting": "4.0.529",
+    "@remotion/whisper-webgpu": "4.0.529",
+    "@types/node": "26.6.4",
+    "@types/react": "19.3.4",
+    "@types/web": "0.0.359",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.529",
+    "vitest": "5.0.5"
   },
   "peerDependencies": {
     "@remotion/cli": "4.0.529",
@@ -40,32 +66,5 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.529"
-  },
-  "devDependencies": {
-    "@remotion/cli": "4.0.529",
-    "@remotion/eslint-config-flat": "4.0.529",
-    "@remotion/google-fonts": "4.0.529",
-    "@remotion/media": "4.0.529",
-    "@remotion/video-matting": "4.0.529",
-    "@remotion/whisper-webgpu": "4.0.529",
-    "@types/node": "26.6.4",
-    "@types/react": "19.3.4",
-    "@types/web": "0.0.359",
-    "eslint": "9.19.0",
-    "prettier": "3.9.9",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "remotion": "4.0.529",
-    "vitest": "5.0.5"
-  },
-  "scripts": {
-    "dev": "tsx scripts/dev.ts",
-    "build": "remotion bundle",
-    "upgrade": "scripts/remotion-upgrade.sh",
-    "lint": "eslint app theme src modules test scripts projects characters vitest.config.mts && tsc && prettier --check app theme src modules test scripts projects characters eslint.config.mjs vitest.config.mts remotion.config.ts",
-    "fix": "eslint --fix app theme src modules test scripts projects characters vitest.config.mts && prettier --write app theme src modules test scripts projects characters eslint.config.mjs vitest.config.mts remotion.config.ts",
-    "test": "vitest run",
-    "convert": "tsx scripts/convert-movie.ts",
-    "render": "tsx scripts/voice.ts && remotion render Motovlog"
   }
 }

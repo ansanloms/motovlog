@@ -50,9 +50,7 @@ const main = async (): Promise<void> => {
 
   child.on("error", (error) => {
     watch.close();
-    process.stderr.write(
-      `error: remotion studio を起動できません: ${error.message}\n`,
-    );
+    process.stderr.write(`error: remotion studio を起動できません: ${error.message}\n`);
     process.exit(1);
   });
 };

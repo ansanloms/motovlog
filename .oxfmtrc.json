@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    ".claude/",
+    ".memo/",
+    "build/",
+    "out/",
+    "apm_modules/",
+    "apm.lock.yaml",
+    "docs/design/upstream/"
+  ]
+}

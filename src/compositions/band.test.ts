@@ -69,25 +69,19 @@ describe("computeBandSpans", () => {
     const spans = computeBandSpans([line(0, 3), line(10, 1)], opts);
 
     expect(spans).toHaveLength(2);
-    expect(spans[1].start).toBeGreaterThanOrEqual(
-      spans[0].start + spans[0].duration,
-    );
+    expect(spans[1].start).toBeGreaterThanOrEqual(spans[0].start + spans[0].duration);
   });
 
   it("区間の終端は captionEnd の最大 + fadeOut になる", () => {
     const spans = computeBandSpans([line(0, 3)], opts);
 
-    expect(spans[0].start + spans[0].duration).toBe(
-      3 + subtitleTiming.tail + bandTiming.fadeOut,
-    );
+    expect(spans[0].start + spans[0].duration).toBe(3 + subtitleTiming.tail + bandTiming.fadeOut);
   });
 
   it("最後のグループも同じ規則で終端を求める (保持しない)", () => {
     const spans = computeBandSpans([line(0, 1), line(10, 1)], opts);
 
-    expect(spans[1].start + spans[1].duration).toBe(
-      11 + subtitleTiming.tail + bandTiming.fadeOut,
-    );
+    expect(spans[1].start + spans[1].duration).toBe(11 + subtitleTiming.tail + bandTiming.fadeOut);
   });
 
   it("長い line の中に短い line が入れ子でも区間の終端は長い line 基準になる", () => {
@@ -95,16 +89,11 @@ describe("computeBandSpans", () => {
     const spans = computeBandSpans([line(0, 10), line(2, 1)], opts);
 
     expect(spans).toHaveLength(1);
-    expect(spans[0].start + spans[0].duration).toBe(
-      10 + subtitleTiming.tail + bandTiming.fadeOut,
-    );
+    expect(spans[0].start + spans[0].duration).toBe(10 + subtitleTiming.tail + bandTiming.fadeOut);
   });
 
   it("3 グループに分かれる入力では 3 区間になる", () => {
-    const spans = computeBandSpans(
-      [line(0, 1), line(10, 1), line(20, 1)],
-      opts,
-    );
+    const spans = computeBandSpans([line(0, 1), line(10, 1), line(20, 1)], opts);
 
     expect(spans).toHaveLength(3);
   });

@@ -32,8 +32,7 @@ export const assertReadingNotation = (text: string): void => {
 };
 
 /** 字幕表示用: {漢字|よみ} を漢字に展開する。記法が無ければそのまま返す。 */
-export const displayText = (text: string): string =>
-  text.replace(READING_PATTERN, "$1");
+export const displayText = (text: string): string => text.replace(READING_PATTERN, "$1");
 
 /**
  * 音声合成用: {漢字|よみ} をよみに展開する。記法が無ければそのまま返す。

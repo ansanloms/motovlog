@@ -33,20 +33,13 @@ Config.overrideRspackConfig((current) => {
   }
   // 無関係なパスに当たらないよう、project root (cwd) からの絶対 glob にする。
   // rspack は絶対パスを受け付け、区切りは / に揃える必要がある。
-  const projectsDir = path
-    .resolve(process.cwd(), "projects")
-    .split(path.sep)
-    .join("/");
+  const projectsDir = path.resolve(process.cwd(), "projects").split(path.sep).join("/");
   const base = Array.isArray(ignored) ? ignored : ignored ? [ignored] : [];
   return {
     ...current,
     watchOptions: {
       ...current.watchOptions,
-      ignored: [
-        ...base,
-        `${projectsDir}/*/assets/**`,
-        `${projectsDir}/common/**`,
-      ],
+      ignored: [...base, `${projectsDir}/*/assets/**`, `${projectsDir}/common/**`],
     },
   };
 });

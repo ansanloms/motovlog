@@ -1,6 +1,37 @@
-import { config } from "@remotion/eslint-config-flat";
 import fs from "node:fs";
+import { defineConfig, type OxlintOverride } from "oxlint";
 import pkg from "./package.json" with { type: "json" };
+
+/**
+ * 拡張子の無い相対 specifier の禁止。静的な import / export ... from は
+ * import/extensions でも検査するが、そちらは動的 import() とクエリ付き
+ * (./x.ts?raw) を検査しないため併用する。テンプレートリテラルの動的 import と
+ * 型の import("./x").T はどちらでも検査されない (ADR-0023)。
+ *
+ * Rust の regex には先読みが無いため、「相対 specifier で、末尾が .<英数字>
+ * ではない」を肯定形で書いている。
+ */
+const extensionlessImports = {
+  regex: String.raw`^(\.\.?|\.\.?/(.*[^.A-Za-z0-9])?[A-Za-z0-9]*|\.\.?/.*\.)$`,
+  message: "相対 import / export には実体の拡張子 (.ts / .tsx / .module.css / .json) を付ける。",
+};
+
+type RestrictedImports = NonNullable<OxlintOverride["rules"]>["no-restricted-imports"];
+type Pattern = { group?: string[]; regex?: string; message: string };
+type Path = { name: string; allowImportNames?: string[]; message: string };
+
+/**
+ * no-restricted-imports の設定。overrides は同じ rule のオプションを後の
+ * ブロックが置き換えるため、全ブロックをこの関数で作り、拡張子の patterns を
+ * 必ず含める。
+ */
+const restrictImports = ({
+  patterns = [],
+  paths = [],
+}: {
+  patterns?: Pattern[];
+  paths?: Path[];
+}): RestrictedImports => ["error", { patterns: [extensionlessImports, ...patterns], paths }];
 
 /**
  * lib 内 (src/・modules/) から自パッケージ名 (bare specifier) で import する
@@ -33,9 +64,9 @@ const noSelfImports = [
  * - 深さごとにブロックを列挙する (下の SRC_DEPTHS)。src に列挙より深い階層を
  *   足したら、そこにも対応するブロックを足すこと。
  * - 正規形で書かれた相対パスだけを見る (`./../theme/...` のような書き方は
- *   抜ける)。prettier と既存の書き方が正規形なので、実務上はこれで足りる。
+ *   抜ける)。oxfmt と既存の書き方が正規形なので、実務上はこれで足りる。
  */
-const noConsumerImports = (up) => [
+const noConsumerImports = (up: string) => [
   ...noSelfImports,
   {
     group: ["**/app/**", "**/projects/**", "**/characters/**"],
@@ -53,7 +84,7 @@ const noConsumerImports = (up) => [
  * src 直下から数えた階層の深さごとの設定ブロック。深さ n のファイル
  * (src/<n-1 段のディレクトリ>/<file>) はルートへ "../" を n 個で戻る。
  * src/components・src/effects は下に個別のブロックを持つため、そちらにも同じ
- * patterns を混ぜてある (flat config は同じ rule を後のブロックが置き換える)。
+ * patterns を混ぜてある (overrides は同じ rule を後のブロックが置き換える)。
  */
 const SRC_DEPTHS = [1, 2, 3].map((depth) => {
   const dirs = "*/".repeat(depth - 1);
@@ -61,10 +92,9 @@ const SRC_DEPTHS = [1, 2, 3].map((depth) => {
   return {
     files: [`src/${dirs}*.ts`, `src/${dirs}*.tsx`],
     rules: {
-      "no-restricted-imports": [
-        "error",
-        { patterns: noConsumerImports("../".repeat(depth)) },
-      ],
+      "no-restricted-imports": restrictImports({
+        patterns: noConsumerImports("../".repeat(depth)),
+      }),
     },
   };
 });
@@ -76,9 +106,8 @@ const SRC_DEPTHS = [1, 2, 3].map((depth) => {
  */
 const componentPatterns = [
   {
-    group: ["@remotion/*", "!@remotion/media"],
-    message:
-      "components は @remotion/media 以外の @remotion のパッケージを import しない。",
+    group: ["@remotion/*", "@remotion/*/**", "!@remotion/media", "!@remotion/media/**"],
+    message: "components は @remotion/media 以外の @remotion のパッケージを import しない。",
   },
   {
     group: ["**/effects/**"],
@@ -90,12 +119,7 @@ const componentPatterns = [
 const componentPaths = [
   {
     name: "remotion",
-    allowImportNames: [
-      "AbsoluteFill",
-      "Img",
-      "useVideoConfig",
-      "useRemotionEnvironment",
-    ],
+    allowImportNames: ["AbsoluteFill", "Img", "useVideoConfig", "useRemotionEnvironment"],
     message:
       "components は remotion の AbsoluteFill・Img・useVideoConfig・useRemotionEnvironment と @remotion/media 以外を import しない (useCurrentFrame 等のフレーム API・レンダリング制御を持たない)。",
   },
@@ -118,24 +142,22 @@ const MODULE_NAMES = fs
  * 加えても循環 import にはならない。他の module で同種の要求が出ても、
  * 原則は部品を modules/core/ に移すことで対応し、ここには増やさない。
  */
-const MODULE_IMPORT_EXCEPTIONS = {
+const MODULE_IMPORT_EXCEPTIONS: Record<string, string[]> = {
   "photo-showcase": ["video"],
 };
 
 /**
- * 他の module の import 禁止に対する ESLint エラーメッセージを組み立てる。
+ * 他の module の import 禁止に対する lint のエラーメッセージを組み立てる。
  * name が "core" なら core 用の文言、allowed (MODULE_IMPORT_EXCEPTIONS) が
  * あればその例外を書き添えた文言、無ければ既定の文言を返す。
  */
-const buildOthersMessage = (name, allowed) => {
+const buildOthersMessage = (name: string, allowed: string[]) => {
   if (name === "core") {
     return "modules/core は他の module を import しない (ADR-0015)。";
   }
 
   if (allowed.length > 0) {
-    const allowedModules = allowed
-      .map((other) => `modules/${other}`)
-      .join("・");
+    const allowedModules = allowed.map((other) => `modules/${other}`).join("・");
 
     return `modules/${name} が import してよい他の module は modules/core と ${allowedModules} だけ (ADR-0015)。`;
   }
@@ -157,172 +179,115 @@ const buildOthersMessage = (name, allowed) => {
 const MODULE_BLOCKS = MODULE_NAMES.map((name) => {
   const allowed = MODULE_IMPORT_EXCEPTIONS[name] ?? [];
   const others = MODULE_NAMES.filter(
-    (other) =>
-      other !== name &&
-      (name === "core" || other !== "core") &&
-      !allowed.includes(other),
+    (other) => other !== name && (name === "core" || other !== "core") && !allowed.includes(other),
   );
 
   return {
     files: [`modules/${name}/**`],
     rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            ...noConsumerImports("../../"),
-            ...componentPatterns,
-            {
-              group: ["**/compositions/**"],
-              message: "modules は compositions を import しない (ADR-0015)。",
-            },
-            {
-              // src/components/index.tsx は全 module の要素ファクトリを
-              // 再 export するため、経由すると他の module の import 禁止を
-              // すり抜け、循環 import にもなる。
-              group: ["**/src/components/index.tsx"],
-              message:
-                "modules は src/components/index.tsx (全 module の再 export) を import しない (ADR-0015)。",
-            },
-            ...(others.length === 0
-              ? []
-              : [
-                  {
-                    group: others.flatMap((other) => [
-                      `../${other}`,
-                      `../${other}/**`,
-                      `**/modules/${other}`,
-                      `**/modules/${other}/**`,
-                    ]),
-                    message: buildOthersMessage(name, allowed),
-                  },
-                ]),
-          ],
-          paths: componentPaths,
-        },
-      ],
+      "no-restricted-imports": restrictImports({
+        patterns: [
+          ...noConsumerImports("../../"),
+          ...componentPatterns,
+          {
+            group: ["**/compositions/**"],
+            message: "modules は compositions を import しない (ADR-0015)。",
+          },
+          {
+            // src/components/index.tsx は全 module の要素ファクトリを
+            // 再 export するため、経由すると他の module の import 禁止を
+            // すり抜け、循環 import にもなる。
+            group: ["**/src/components/index.tsx"],
+            message:
+              "modules は src/components/index.tsx (全 module の再 export) を import しない (ADR-0015)。",
+          },
+          ...(others.length === 0
+            ? []
+            : [
+                {
+                  group: others.flatMap((other) => [
+                    `../${other}`,
+                    `../${other}/**`,
+                    `**/modules/${other}`,
+                    `**/modules/${other}/**`,
+                  ]),
+                  message: buildOthersMessage(name, allowed),
+                },
+              ]),
+        ],
+        paths: componentPaths,
+      }),
     },
   };
 });
 
-export default [
-  ...config,
-  {
-    // bin ラッパー (プレーンな .mjs、ADR-0012) は tseslint.configs.eslintRecommended
-    // の no-undef 除外 (**/*.ts 等の TypeScript ファイルだけが対象) に乗らない
-    // ため、使っている Node のグローバルをここで宣言する。
-    files: ["scripts/bin/**/*.mjs"],
-    languageOptions: {
-      globals: { process: "readonly", URL: "readonly" },
-    },
+export default defineConfig({
+  plugins: ["typescript", "unicorn", "oxc", "react", "import"],
+  categories: {
+    correctness: "error",
   },
-  {
-    rules: {
-      "no-restricted-globals": [
-        "error",
-        { name: "Date", message: "日付と時間は Temporal を使う (ADR-0007)。" },
-      ],
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector:
-            "ImportDeclaration[source.value=/^\\.\\.?(\\/|$)/][source.value!=/\\.[A-Za-z0-9]+$/]",
-          message:
-            "相対 import / export には実体の拡張子 (.ts / .tsx / .module.css / .json) を付ける。",
-        },
-        {
-          selector:
-            "ExportNamedDeclaration[source.value=/^\\.\\.?(\\/|$)/][source.value!=/\\.[A-Za-z0-9]+$/]",
-          message:
-            "相対 import / export には実体の拡張子 (.ts / .tsx / .module.css / .json) を付ける。",
-        },
-        {
-          selector:
-            "ExportAllDeclaration[source.value=/^\\.\\.?(\\/|$)/][source.value!=/\\.[A-Za-z0-9]+$/]",
-          message:
-            "相対 import / export には実体の拡張子 (.ts / .tsx / .module.css / .json) を付ける。",
-        },
-        {
-          selector:
-            "ImportExpression > Literal[value=/^\\.\\.?(\\/|$)/][value!=/\\.[A-Za-z0-9]+$/]",
-          message:
-            "相対 import / export には実体の拡張子 (.ts / .tsx / .module.css / .json) を付ける。",
-        },
-        {
-          selector:
-            "TSImportType > TSLiteralType > Literal[value=/^\\.\\.?(\\/|$)/][value!=/\\.[A-Za-z0-9]+$/]",
-          message:
-            "相対 import / export には実体の拡張子 (.ts / .tsx / .module.css / .json) を付ける。",
-        },
-        {
-          selector:
-            "ImportExpression > TemplateLiteral[quasis.0.value.raw=/^\\.\\.?\\//] > TemplateElement:last-child[value.raw!=/\\.[A-Za-z0-9]+$/]",
-          message:
-            "相対 import / export には実体の拡張子 (.ts / .tsx / .module.css / .json) を付ける。",
-        },
-      ],
-    },
+  rules: {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "no-restricted-globals": [
+      "error",
+      { name: "Date", message: "日付と時間は Temporal を使う (ADR-0007)。" },
+    ],
+    // 型の位置の Date は no-restricted-globals が検査しない。
+    "typescript/no-restricted-types": [
+      "error",
+      { types: { Date: "日付と時間は Temporal を使う (ADR-0007)。" } },
+    ],
+    "import/extensions": ["error", "always", { ignorePackages: true, checkTypeImports: true }],
+    "no-restricted-imports": restrictImports({}),
   },
-  ...SRC_DEPTHS,
-  {
-    // components は見た目だけを描く。timeline の配線と remotion のフレーム
-    // API・媒体要素は持たない。modules/** にも同じ規則を課す (下の
-    // MODULE_BLOCKS、ADR-0015)。
-    files: ["src/components/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
+  env: {
+    builtin: true,
+  },
+  ignorePatterns: [".claude/", ".memo/", "build/", "out/", "apm_modules/"],
+  overrides: [
+    ...SRC_DEPTHS,
+    {
+      // components は見た目だけを描く。timeline の配線と remotion のフレーム
+      // API・媒体要素は持たない。modules/** にも同じ規則を課す (下の
+      // MODULE_BLOCKS、ADR-0015)。
+      files: ["src/components/**"],
+      rules: {
+        "no-restricted-imports": restrictImports({
           patterns: [...noConsumerImports("../../"), ...componentPatterns],
           paths: componentPaths,
-        },
-      ],
+        }),
+      },
     },
-  },
-  ...MODULE_BLOCKS,
-  {
-    // effects は演出の術だけを持つ。動画のドメイン (章・写真・ED 等) は知らない。
-    files: ["src/effects/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
+    ...MODULE_BLOCKS,
+    {
+      // effects は演出の術だけを持つ。動画のドメイン (章・写真・ED 等) は知らない。
+      files: ["src/effects/**"],
+      rules: {
+        "no-restricted-imports": restrictImports({
           patterns: [
             ...noConsumerImports("../../"),
             {
-              group: [
-                "**/components/**",
-                "**/projects/**",
-                "**/compositions/**",
-              ],
-              message:
-                "effects は動画の型 (components・compositions・projects) を知らない。",
+              group: ["**/components/**", "**/projects/**", "**/compositions/**"],
+              message: "effects は動画の型 (components・compositions・projects) を知らない。",
             },
             {
               // effects が読んでよい module は共有部品の modules/core だけ
               // (Stage が fadeGain の context を置くため、ADR-0015)。
-              group: [
-                "**/modules/**",
-                "!**/modules/core/",
-                "!**/modules/core/**",
-              ],
-              message:
-                "effects が import してよい module は modules/core だけ (ADR-0015)。",
+              group: ["**/modules/**", "!**/modules/core/", "!**/modules/core/**"],
+              message: "effects が import してよい module は modules/core だけ (ADR-0015)。",
             },
           ],
-        },
-      ],
+        }),
+      },
     },
-  },
-  {
-    // 利用側 (app・theme・projects) は lib の公開面 (package.json の exports と
-    // 同じ 5 入口と modules/<name>/index.ts) だけを見る (ADR-0012・ADR-0015)。characters/** の制限は下のブロックに
-    // まとめて書く (flat config は同じ rule を後のブロックが置き換えるため)。
-    files: ["app/**", "theme/**", "projects/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
+    {
+      // 利用側 (app・theme・projects) は lib の公開面 (package.json の exports と
+      // 同じ 5 入口と modules/<name>/index.ts) だけを見る (ADR-0012・ADR-0015)。characters/** の制限は下のブロックに
+      // まとめて書く (overrides は同じ rule を後のブロックが置き換えるため)。
+      files: ["app/**", "theme/**", "projects/**"],
+      rules: {
+        "no-restricted-imports": restrictImports({
           patterns: [
             {
               group: [
@@ -355,20 +320,17 @@ export default [
                 "利用側が import してよい module のファイルは modules/<name>/index.ts だけ (ADR-0015)。",
             },
           ],
-        },
-      ],
+        }),
+      },
     },
-  },
-  {
-    // characters/<name>.ts は Node からそのまま import できる純粋な値の
-    // モジュールに保つ (remotion・CSS・src/components を import しない。
-    // watcher (scripts/voice/extract.ts) が line().by から voice だけを
-    // 読むため、ADR-0011)。
-    files: ["characters/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
+    {
+      // characters/<name>.ts は Node からそのまま import できる純粋な値の
+      // モジュールに保つ (remotion・CSS・src/components を import しない。
+      // watcher (scripts/voice/extract.ts) が line().by から voice だけを
+      // 読むため、ADR-0011)。
+      files: ["characters/**"],
+      rules: {
+        "no-restricted-imports": restrictImports({
           patterns: [
             {
               // characters/<name>.ts が lib から import してよいのは
@@ -390,38 +352,34 @@ export default [
                 "!**/src/compositions/character.ts",
                 pkg.name,
                 `${pkg.name}/*`,
+                `${pkg.name}/**`,
               ],
               message:
                 "characters/<name>.ts が lib から import してよいのは src/compositions/character.ts だけ (ADR-0011・ADR-0012)。入口 (src/compositions/index.ts 等) は CSS Modules を辿るため、素の Node から読めなくなる。",
             },
             {
-              group: ["remotion", "@remotion/*"],
-              message:
-                "characters/<name>.ts は remotion を import しない (ADR-0011)。",
+              group: ["remotion", "remotion/**", "@remotion/*", "@remotion/*/**"],
+              message: "characters/<name>.ts は remotion を import しない (ADR-0011)。",
             },
             {
               group: ["**/components/**"],
-              message:
-                "characters/<name>.ts は src/components を import しない (ADR-0011)。",
+              message: "characters/<name>.ts は src/components を import しない (ADR-0011)。",
             },
             {
               group: ["**/effects/**"],
-              message:
-                "characters/<name>.ts は src/effects を import しない (ADR-0011)。",
+              message: "characters/<name>.ts は src/effects を import しない (ADR-0011)。",
             },
             {
               group: ["**/modules/**"],
-              message:
-                "characters/<name>.ts は modules を import しない (ADR-0011・ADR-0015)。",
+              message: "characters/<name>.ts は modules を import しない (ADR-0011・ADR-0015)。",
             },
             {
               group: ["*.css", "**/*.module.css"],
-              message:
-                "characters/<name>.ts は CSS を import しない (ADR-0011)。",
+              message: "characters/<name>.ts は CSS を import しない (ADR-0011)。",
             },
           ],
-        },
-      ],
+        }),
+      },
     },
-  },
-];
+  ] satisfies OxlintOverride[],
+});

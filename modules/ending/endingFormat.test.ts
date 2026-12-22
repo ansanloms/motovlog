@@ -43,17 +43,13 @@ describe("formatDateRange", () => {
 
 describe("formatRidingTime", () => {
   it("1 時間 12 分", () => {
-    const result = formatRidingTime(
-      Temporal.Duration.from({ hours: 1, minutes: 12 }),
-    );
+    const result = formatRidingTime(Temporal.Duration.from({ hours: 1, minutes: 12 }));
 
     expect(result).toBe("1:12");
   });
 
   it("24 時間超 (25 時間 5 分)", () => {
-    const result = formatRidingTime(
-      Temporal.Duration.from({ hours: 25, minutes: 5 }),
-    );
+    const result = formatRidingTime(Temporal.Duration.from({ hours: 25, minutes: 5 }));
 
     expect(result).toBe("25:05");
   });

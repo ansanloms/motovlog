@@ -33,21 +33,8 @@ import {
   photoShowcase,
   video,
 } from "../../src/components/index.tsx";
-import {
-  figure,
-  line,
-  narration,
-  thumbnail,
-} from "../../src/compositions/index.ts";
-import {
-  crossfade,
-  cut,
-  end,
-  fade,
-  frame,
-  start,
-  timeline,
-} from "../../src/effects/index.ts";
+import { figure, line, narration, thumbnail } from "../../src/compositions/index.ts";
+import { crossfade, cut, end, fade, frame, start, timeline } from "../../src/effects/index.ts";
 import { chapterDurationSec, chapterTiming } from "../../src/theme/index.ts";
 
 const asset = (path: string) => staticFile(`00000000-sample/assets/${path}`);

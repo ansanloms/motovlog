@@ -29,15 +29,13 @@ describe("character", () => {
   });
 
   it("voice が無ければ全項目を挙げて throw する", () => {
-    expect(() =>
-      character({ expressions: { normal: ["a.png"] } } as never),
-    ).toThrow(/voice の項目が数値ではありません: speaker・speed/);
+    expect(() => character({ expressions: { normal: ["a.png"] } } as never)).toThrow(
+      /voice の項目が数値ではありません: speaker・speed/,
+    );
   });
 
   it("expressions が空なら throw する", () => {
-    expect(() => character({ voice, expressions: {} })).toThrow(
-      /expressions には 1 つ以上の表情/,
-    );
+    expect(() => character({ voice, expressions: {} })).toThrow(/expressions には 1 つ以上の表情/);
   });
 });
 
@@ -62,15 +60,11 @@ describe("resolveBy", () => {
   });
 
   it("非オブジェクト (文字列) を渡すと Error を throw する", () => {
-    expect(() => resolveBy("hero" as never)).toThrow(
-      /by は character\(\) の戻り値か/,
-    );
+    expect(() => resolveBy("hero" as never)).toThrow(/by は character\(\) の戻り値か/);
   });
 
   it("character キーの無いオブジェクトを渡すと Error を throw する", () => {
-    expect(() => resolveBy({} as never)).toThrow(
-      /by は character\(\) の戻り値か/,
-    );
+    expect(() => resolveBy({} as never)).toThrow(/by は character\(\) の戻り値か/);
   });
 
   it("character が Character (expressions を持つオブジェクト) でなければ Error を throw する", () => {

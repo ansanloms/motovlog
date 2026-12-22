@@ -5,8 +5,6 @@ import { describe, expect, it } from "vitest";
 // 確認する (ADR-0007)。
 describe("Temporal", () => {
   it("polyfill がグローバルに読み込まれている", () => {
-    expect(
-      Temporal.Duration.from({ minutes: 5 }).total({ unit: "minutes" }),
-    ).toBe(5);
+    expect(Temporal.Duration.from({ minutes: 5 }).total({ unit: "minutes" })).toBe(5);
   });
 });

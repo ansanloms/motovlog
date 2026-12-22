@@ -40,9 +40,7 @@ describe("timeline: 塊 (group)", () => {
   });
 
   it("塊の中の after は塊の先頭からの相対カーソルで連結する", () => {
-    const g = group([
-      [cut(null, { duration: 1 }), cut(null, { duration: 1, after: 0.5 })],
-    ]);
+    const g = group([[cut(null, { duration: 1 }), cut(null, { duration: 1, after: 0.5 })]]);
 
     const result = timeline([[cut(g, { at: 2, duration: 5 })]]);
 
@@ -53,10 +51,7 @@ describe("timeline: 塊 (group)", () => {
   });
 
   it("duration/until を省くと内部の item の終端の最大値が塊の尺になる", () => {
-    const g = group([
-      [cut(null, { duration: 2, at: 0 })],
-      [cut(null, { duration: 1, at: 3 })],
-    ]);
+    const g = group([[cut(null, { duration: 2, at: 0 })], [cut(null, { duration: 1, at: 3 })]]);
 
     const outer = cut(g, { at: 0 });
     const result = timeline([[outer]]);
@@ -85,10 +80,7 @@ describe("timeline: 塊 (group)", () => {
     const g = group([[cut(null, { duration: 2, at: 0 })]]);
     const groupItem = cut(g, { at: 1, duration: 10 });
 
-    const result = timeline([
-      [groupItem],
-      [cut(null, { duration: 1, at: end(groupItem, 0) })],
-    ]);
+    const result = timeline([[groupItem], [cut(null, { duration: 1, at: end(groupItem, 0) })]]);
 
     expect(result.layers[1][0].at).toBeCloseTo(11);
   });
@@ -126,10 +118,7 @@ describe("timeline: 塊 (group)", () => {
   });
 
   it("塊の中に frame() を置くと throw する", () => {
-    const g = group([
-      [cut(null, { duration: 1 })],
-      [fade(frame(), { duration: 1 })],
-    ]);
+    const g = group([[cut(null, { duration: 1 })], [fade(frame(), { duration: 1 })]]);
 
     expect(() => timeline([[cut(g, { at: 0, duration: 5 })]])).toThrow(
       /塊の中に frame\(\) は置けません/,
@@ -154,9 +143,7 @@ describe("timeline: 塊 (group)", () => {
   it("塊の中の at が負だと throw する (塊の先頭より前)", () => {
     const g = group([[cut(null, { duration: 1, at: -1 })]]);
 
-    expect(() => timeline([[cut(g, { at: 0, duration: 5 })]])).toThrow(
-      /塊の先頭/,
-    );
+    expect(() => timeline([[cut(g, { at: 0, duration: 5 })]])).toThrow(/塊の先頭/);
   });
 
   it("塊の中の item の source は絶対秒で登録され、塊の外から参照できる", () => {
@@ -203,10 +190,7 @@ describe("timeline: 塊 (group)", () => {
     const other = cut(null, { duration: 3, at: 10 });
     const g = group([[cut(null, { duration: 2, at: 0 })]]);
 
-    const result = timeline([
-      [cut(g, { at: 0, until: end(other, 0) })],
-      [other],
-    ]);
+    const result = timeline([[cut(g, { at: 0, until: end(other, 0) })], [other]]);
 
     expect(result.layers[0][0].duration).toBeCloseTo(13);
   });
@@ -218,20 +202,14 @@ describe("timeline: 塊 (group)", () => {
       const inner = group([[innerItem]]);
       const innerWrapper = cut(inner, { at: 0, duration: 5 });
       const outer = group(
-        innerFirst
-          ? [[innerWrapper], [outerItem]]
-          : [[outerItem], [innerWrapper]],
+        innerFirst ? [[innerWrapper], [outerItem]] : [[outerItem], [innerWrapper]],
       );
 
       return timeline([[cut(outer, { at: 0, duration: 20 })]]);
     };
 
-    expect(() => makeTimeline(false)).toThrow(
-      /塊の中の item は塊の外の item を参照できません/,
-    );
-    expect(() => makeTimeline(true)).toThrow(
-      /塊の中の item は塊の外の item を参照できません/,
-    );
+    expect(() => makeTimeline(false)).toThrow(/塊の中の item は塊の外の item を参照できません/);
+    expect(() => makeTimeline(true)).toThrow(/塊の中の item は塊の外の item を参照できません/);
   });
 
   it("塊の中の item の source へのアンカーは、同じ塊の中からも参照できる", () => {
@@ -240,10 +218,7 @@ describe("timeline: 塊 (group)", () => {
       ...cut(null, { duration: 3, at: 0 }),
       source: original,
     };
-    const g = group([
-      [wrapped],
-      [cut(null, { duration: 1, at: start(original, 0.5) })],
-    ]);
+    const g = group([[wrapped], [cut(null, { duration: 1, at: start(original, 0.5) })]]);
 
     const result = timeline([[cut(g, { at: 4, duration: 10 })]]);
 

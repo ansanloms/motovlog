@@ -10,12 +10,7 @@ import type { VoiceCache } from "../../src/voice/cache.ts";
 import { readingText } from "../../src/voice/reading.ts";
 import { linePath, voiceKey } from "../../src/voice/key.ts";
 import { fps as themeFps } from "../../src/theme/timing.ts";
-import {
-  applyVoice,
-  checkSpeaker,
-  fetchAudioQuery,
-  fetchSynthesis,
-} from "./engine.ts";
+import { applyVoice, checkSpeaker, fetchAudioQuery, fetchSynthesis } from "./engine.ts";
 import type { ExtractedLine } from "./extract.ts";
 import { queryToLipsync, queryTotalSeconds } from "./lipsync.ts";
 import { wavDurationSeconds } from "./wav.ts";
@@ -94,12 +89,7 @@ export const generateMissing = async (
       await fetchAudioQuery(fetchImpl, voicevoxUrl, reading, voice.speaker),
       voice,
     );
-    const wav = await fetchSynthesis(
-      fetchImpl,
-      voicevoxUrl,
-      query,
-      voice.speaker,
-    );
+    const wav = await fetchSynthesis(fetchImpl, voicevoxUrl, query, voice.speaker);
 
     const lipsync = queryToLipsync(query);
     const duration = Math.round(wavDurationSeconds(wav) * 1000) / 1000;
@@ -110,9 +100,7 @@ export const generateMissing = async (
     const driftSeconds = Math.abs(queryTotalSeconds(query) - duration);
 
     if (!Number.isFinite(driftSeconds)) {
-      throw new Error(
-        `mora 合計と wav の実尺の差を計算できませんでした (NaN): ${key}`,
-      );
+      throw new Error(`mora 合計と wav の実尺の差を計算できませんでした (NaN): ${key}`);
     }
 
     if (driftSeconds > 1 / themeFps) {

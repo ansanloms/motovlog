@@ -35,21 +35,11 @@ type FadeOptions<Node> = Placement &
  * 毎フレーム render を呼ぶ)、pan() (PanNode、尺は duration/until で決まる)、group() (GroupNode、塊) も渡せる (この場合は
  * duration/until を省略でき、塊の内容の尺になる。ADR-0014)。
  */
-export const fade = <
-  Node extends ReactNode | FrameMarker | SampleNode | PanNode | GroupNode,
->(
+export const fade = <Node extends ReactNode | FrameMarker | SampleNode | PanNode | GroupNode>(
   node: Node,
   options: FadeOptions<Node>,
 ): FadeItem => {
-  const {
-    at,
-    after,
-    duration,
-    until,
-    in: fadeIn = 0,
-    out: fadeOut = 0,
-    audio,
-  } = options;
+  const { at, after, duration, until, in: fadeIn = 0, out: fadeOut = 0, audio } = options;
 
   if (duration !== undefined && until !== undefined) {
     throw new Error("fade: duration と until は同時に指定できません");

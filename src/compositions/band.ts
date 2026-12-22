@@ -98,8 +98,7 @@ export const computeBandSpans = (
     const line = sorted[i];
 
     const withinSilenceGap = line.start - groupSpeechEndMax <= silenceGap;
-    const wouldOverlapIfSplit =
-      groupCaptionEndMax + fadeOut > line.start - leadIn;
+    const wouldOverlapIfSplit = groupCaptionEndMax + fadeOut > line.start - leadIn;
 
     if (withinSilenceGap || wouldOverlapIfSplit) {
       groupSpeechEndMax = Math.max(groupSpeechEndMax, line.speechEnd);

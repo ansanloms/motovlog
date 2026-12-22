@@ -78,17 +78,15 @@ export const VOICE_KEYS = [
  * 全項目が有限数。isVoice・character()・extract.ts の assertFullVoice が共有する。
  */
 export const missingVoiceKeys = (value: unknown): string[] => {
-  const candidate = (
-    typeof value === "object" && value !== null ? value : {}
-  ) as Partial<Record<string, unknown>>;
+  const candidate = (typeof value === "object" && value !== null ? value : {}) as Partial<
+    Record<string, unknown>
+  >;
 
   return VOICE_KEYS.filter((key) => !Number.isFinite(candidate[key]));
 };
 
 const isVoice = (value: unknown): value is Voice =>
-  typeof value === "object" &&
-  value !== null &&
-  missingVoiceKeys(value).length === 0;
+  typeof value === "object" && value !== null && missingVoiceKeys(value).length === 0;
 
 /** VoiceCache の形 (項目の有無と型) だけを検査する。値の妥当性までは見ない。 */
 export const isVoiceCache = (value: unknown): value is VoiceCache => {

@@ -33,9 +33,7 @@ type Props = {
 };
 
 /** item が frame() (FrameMarker) の fade アイテムかどうかを判定する。 */
-const isFrameItem = (
-  item: ResolvedItem,
-): item is ResolvedFadeItem & { node: FrameMarker } =>
+const isFrameItem = (item: ResolvedItem): item is ResolvedFadeItem & { node: FrameMarker } =>
   item.kind === "fade" && isFrame(item.node);
 
 /**
@@ -78,11 +76,7 @@ const renderLayers = (
     const content = (
       <>
         {nodeItems.map((item, itemIndex) => {
-          const { from: absoluteFrom, durationInFrames } = toFrameSpan(
-            item.at,
-            item.duration,
-            fps,
-          );
+          const { from: absoluteFrom, durationInFrames } = toFrameSpan(item.at, item.duration, fps);
           const from = absoluteFrom - groupFrom;
 
           const rawNode = item.node;
@@ -219,11 +213,7 @@ const Sampled: React.FC<{
 }> = ({ render, from, fps }) => {
   const frame = useCurrentFrame();
 
-  return (
-    <>
-      {render({ frame, seconds: frame / fps, absolute: (from + frame) / fps })}
-    </>
-  );
+  return <>{render({ frame, seconds: frame / fps, absolute: (from + frame) / fps })}</>;
 };
 
 /**
@@ -276,10 +266,7 @@ const FadeLayer: React.FC<{
     <AbsoluteFill style={{ opacity }}>
       {audio ? (
         <FadeGainContext.Provider
-          value={
-            parentGain *
-            fadeGain({ frame, durationInFrames, inFrames, outFrames })
-          }
+          value={parentGain * fadeGain({ frame, durationInFrames, inFrames, outFrames })}
         >
           {children}
         </FadeGainContext.Provider>
@@ -306,10 +293,7 @@ const GainLayer: React.FC<{
 
   return (
     <FadeGainContext.Provider
-      value={
-        parentGain *
-        crossfadeGain({ frame, durationInFrames, inFrames, outFrames })
-      }
+      value={parentGain * crossfadeGain({ frame, durationInFrames, inFrames, outFrames })}
     >
       {children}
     </FadeGainContext.Provider>

@@ -47,19 +47,13 @@ const assertTheme = (theme: Theme): void => {
   // 読むため、型の付かない値が来ることがある。unknown として見る。
   const palette: Record<string, unknown> = theme?.palette ?? {};
 
-  const missingColors = PALETTE_KEYS.filter(
-    (key) => typeof palette[key] !== "string",
-  );
+  const missingColors = PALETTE_KEYS.filter((key) => typeof palette[key] !== "string");
 
   if (missingColors.length > 0) {
-    throw new Error(
-      `configure(): theme.palette の項目がありません: ${missingColors.join("・")}`,
-    );
+    throw new Error(`configure(): theme.palette の項目がありません: ${missingColors.join("・")}`);
   }
 
-  const badColors = PALETTE_KEYS.filter(
-    (key) => !HEX_COLOR.test(String(palette[key])),
-  );
+  const badColors = PALETTE_KEYS.filter((key) => !HEX_COLOR.test(String(palette[key])));
 
   if (badColors.length > 0) {
     throw new Error(

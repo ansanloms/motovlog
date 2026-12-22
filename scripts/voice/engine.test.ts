@@ -10,9 +10,7 @@ describe("checkSpeaker", () => {
         status: 200,
       })) as typeof fetch;
 
-    await expect(
-      checkSpeaker(fetchImpl, VOICEVOX_URL, 13),
-    ).resolves.toBeUndefined();
+    await expect(checkSpeaker(fetchImpl, VOICEVOX_URL, 13)).resolves.toBeUndefined();
   });
 
   it("speaker が /speakers に無ければ throw する", async () => {

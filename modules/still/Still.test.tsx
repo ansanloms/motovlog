@@ -48,8 +48,6 @@ describe("Still", () => {
   it("fit: contain を渡すと objectFit が contain になる", () => {
     const img = imgOf({ src: "a.jpg", fit: "contain" });
 
-    expect(propsOf<{ style: { objectFit: string } }>(img).style.objectFit).toBe(
-      "contain",
-    );
+    expect(propsOf<{ style: { objectFit: string } }>(img).style.objectFit).toBe("contain");
   });
 });

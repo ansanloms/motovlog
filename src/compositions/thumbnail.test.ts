@@ -64,10 +64,7 @@ describe("thumbnail", () => {
     const props = element.props as { character: readonly string[] };
 
     expect(props.character).toEqual(figureLayers(hero, "sweat"));
-    expect(props.character).toEqual([
-      staticFile("body.png"),
-      staticFile("fx-sweat.png"),
-    ]);
+    expect(props.character).toEqual([staticFile("body.png"), staticFile("fx-sweat.png")]);
   });
 
   it("by が不正な形 (null) なら resolveBy() のエラーを throw する", () => {

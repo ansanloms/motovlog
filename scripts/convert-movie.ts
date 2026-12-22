@@ -102,9 +102,7 @@ const main = async (): Promise<void> => {
         // していればこの呼び出しは無視される。
         child.on("error", (error) => {
           currentChild = null;
-          process.stderr.write(
-            `error: ffmpeg を起動できません: ${error.message}\n`,
-          );
+          process.stderr.write(`error: ffmpeg を起動できません: ${error.message}\n`);
           resolve(1);
         });
       }),
@@ -128,10 +126,7 @@ const main = async (): Promise<void> => {
 
   // child の "close" を待つ。timeoutMs 以内に閉じなければ false を返す
   // (呼び出し側で SIGKILL に切り替える)。
-  const waitForClose = (
-    child: ReturnType<typeof spawn>,
-    timeoutMs: number,
-  ): Promise<boolean> =>
+  const waitForClose = (child: ReturnType<typeof spawn>, timeoutMs: number): Promise<boolean> =>
     new Promise((resolve) => {
       const onClose = () => {
         clearTimeout(timer);
@@ -156,9 +151,7 @@ const main = async (): Promise<void> => {
   // tmp を消す)。SIGKILL 後も ffmpeg が終了しない場合も同様に即終了する。
   let shuttingDown = false;
 
-  const handleSignal = async (
-    name: keyof typeof SIGNAL_NUMBERS,
-  ): Promise<void> => {
+  const handleSignal = async (name: keyof typeof SIGNAL_NUMBERS): Promise<void> => {
     const signalNumber = SIGNAL_NUMBERS[name];
 
     if (shuttingDown) {
@@ -196,10 +189,7 @@ const main = async (): Promise<void> => {
   // tmp が残らないようにする。cleanupTmp は force なので二重に呼んでも無害。
   process.on("exit", cleanupTmp);
 
-  await runConvert(
-    { inputs, outDir, fps, gop, signal: controller.signal },
-    deps,
-  );
+  await runConvert({ inputs, outDir, fps, gop, signal: controller.signal }, deps);
 };
 
 main().catch((error: unknown) => {
