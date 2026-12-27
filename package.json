@@ -51,7 +51,7 @@
     "@remotion/whisper-webgpu": "4.0.529",
     "@types/node": "26.6.4",
     "@types/react": "19.3.4",
-    "@types/web": "0.0.359",
+    "@types/web": "0.0.369",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "react": "19.3.1",
